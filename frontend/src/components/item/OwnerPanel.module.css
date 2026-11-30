@@ -1,0 +1,31 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.heading {
+  color: var(--color-text-primary);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.action {
+  flex: 1 0 0;
+  height: 46px;
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-md);
+}
+
+.note {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.errorText {
+  color: var(--color-danger);
+  margin: 0;
+}

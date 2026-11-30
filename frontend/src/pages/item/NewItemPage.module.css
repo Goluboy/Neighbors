@@ -1,0 +1,190 @@
+.page {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2xl) var(--space-2xl) 64px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 760px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-xs);
+}
+
+.sectionLabel {
+  color: var(--color-text-primary);
+}
+
+.sectionNote {
+  color: var(--color-text-secondary);
+}
+
+/* Фото (disabled) */
+.photoUpload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 110px;
+  padding: var(--space-lg);
+  background: var(--color-bg-soft);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-accent);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.photoUploadTitle {
+  color: var(--color-accent);
+}
+
+.photoUploadNote {
+  color: var(--color-text-secondary);
+}
+
+.textarea,
+.select,
+.amountInput {
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--color-text-primary);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) 14px;
+  width: 100%;
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.select {
+  height: 48px;
+  appearance: auto;
+}
+
+.amountInput {
+  height: 48px;
+}
+
+.textarea:focus-visible,
+.select:focus-visible,
+.amountInput:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dealOptions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.dealOption {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 48px;
+  padding: var(--space-sm) 10px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.dealOptionActive {
+  background: var(--color-bg-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.dealRadio {
+  accent-color: var(--color-accent);
+  margin: 0;
+}
+
+.moneyFields {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.moneyFields > * {
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+.depositHint {
+  color: var(--color-text-secondary);
+}
+
+.safetyNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-bg-soft);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+
+.safetyText {
+  color: var(--color-text-secondary);
+}
+
+.errorText {
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.publish {
+  height: 48px;
+  border-radius: var(--radius-md);
+}

@@ -27,7 +27,7 @@ export default function CatalogPage() {
   const [q, setQ] = useState('')
   const [filters, setFilters] = useState<CatalogFilters>(DEFAULT_FILTERS)
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
-  const profile = useMyProfile()
+  const { data: profile } = useMyProfile()
   const city = cityFromProfile(profile ?? null)
 
   const categoriesQuery = useQuery({
@@ -124,7 +124,7 @@ export default function CatalogPage() {
         </div>
 
         {isLoading && (
-          <div className={styles.grid} aria-label="Загрузка каталога">
+          <div className={styles.grid} role="status" aria-label="Загрузка каталога">
             {Array.from({ length: PAGE_SIZE }, (_, index) => (
               <SkeletonCard key={index} />
             ))}

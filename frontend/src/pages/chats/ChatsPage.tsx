@@ -3,22 +3,12 @@ import { Link } from 'react-router-dom'
 import type { Booking } from '../../api/types'
 import { bookingsApi, itemsApi, usersApi } from '../../api/endpoints'
 import Badge from '../../components/ui/Badge'
+import EmptyState from '../../components/ui/EmptyState'
 import { MessageIcon } from '../../components/icons'
 import { useAuth } from '../../auth/AuthContext'
 import { formatBookingDates, formatBookingStatus } from '../../utils/format'
+import { extractListItems } from '../../utils/listResponse'
 import styles from './ChatsPage.module.css'
-
-/**
- * Бэкенд может отвечать массивом (текущая реализация) или { items, next_cursor }
- * (контракт docs/openapi.yaml) — нормализуем оба варианта.
- */
-function extractBookings(response: unknown): Booking[] {
-  if (Array.isArray(response)) {
-    return response as Booking[]
-  }
-  const maybe = response as { items?: Booking[] } | null
-  return maybe?.items ?? []
-}
 
 /**
  * Список чатов = список бронирований (GET /bookings/me в обеих ролях,
@@ -37,8 +27,8 @@ export default function ChatsPage() {
   })
 
   const bookings: Booking[] = [
-    ...extractBookings(renterQuery.data),
-    ...extractBookings(ownerQuery.data),
+    ...extractListItems<Booking>(renterQuery.data),
+    ...extractListItems<Booking>(ownerQuery.data),
   ].sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
 
   const itemQueries = useQueries({
@@ -69,23 +59,29 @@ export default function ChatsPage() {
           Загрузка…
         </p>
       ) : isError ? (
-        <p className={styles.loading} role="alert">
-          Не удалось загрузить диалоги. Попробуйте ещё раз позже.
-        </p>
+        <div className={styles.error}>
+          <p className={styles.errorText}>Не удалось загрузить диалоги. Попробуйте ещё раз.</p>
+          <button
+            type="button"
+            className={styles.retryButton}
+            onClick={() => {
+              void renterQuery.refetch()
+              void ownerQuery.refetch()
+            }}
+          >
+            Повторить
+          </button>
+        </div>
       ) : bookings.length === 0 ? (
-        <div className={styles.empty}>
-          <div className={styles.emptyCircle} aria-hidden="true">
-            <MessageIcon size={40} />
-          </div>
-          <p className={styles.emptyTitle}>Диалогов пока нет</p>
-          <p className={`h-body ${styles.emptyText}`}>
-            Диалог появляется после того, как вы запросите вещь в аренду
-            или кто-то запросит вашу.
-          </p>
+        <EmptyState
+          icon={<MessageIcon size={40} />}
+          title="Диалогов пока нет"
+          text="Диалог появляется после того, как вы запросите вещь в аренду или кто-то запросит вашу."
+        >
           <Link to="/catalog" className={styles.catalogLink}>
             В каталог
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <ul className={styles.list}>
           {bookings.map((booking, index) => {

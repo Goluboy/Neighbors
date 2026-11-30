@@ -72,7 +72,7 @@
 
 .time {
   color: var(--color-text-secondary);
-  font-size: 9px;
+  font-size: 10px; /* минимальный шаг шкалы (Micro) */
   line-height: 1.45;
   text-align: right;
   margin: 0;

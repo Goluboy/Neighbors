@@ -37,7 +37,7 @@
 }
 
 .shareButton:hover {
-  background-color: #1d5341; /* затемнённый accent для hover, как в Button */
+  background-color: var(--color-accent-hover);
 }
 
 /* Табы статусов. */
@@ -189,39 +189,11 @@
   margin-top: auto;
 }
 
-/* Empty state. */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
+/* Empty state: карточная подложка поверх общего EmptyState. */
+.emptyCard {
   padding: var(--space-2xl);
   background-color: var(--color-bg-subtle);
   border-radius: var(--radius-lg);
-  text-align: center;
-}
-
-.emptyCircle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background-color: var(--color-bg-soft);
-  color: var(--color-neutral-muted);
-}
-
-.emptyTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.emptyText {
-  color: var(--color-text-secondary);
-  margin: 0;
 }
 
 /* Ошибка загрузки / действия. */

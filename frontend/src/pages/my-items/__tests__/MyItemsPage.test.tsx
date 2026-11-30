@@ -71,8 +71,8 @@ describe('MyItemsPage', () => {
 
     renderPage()
 
-    expect(screen.getByRole('tab', { name: 'Активные' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Скрытые' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Активные' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Скрытые' })).toBeInTheDocument()
     expect(await screen.findByText('Дрель')).toBeInTheDocument()
     expect(screen.getByText('Палатка')).toBeInTheDocument()
     // Таб «Активные» запрашивает весь список (без status), hidden фильтруется на клиенте.
@@ -95,7 +95,7 @@ describe('MyItemsPage', () => {
     )
 
     renderPage()
-    await user.click(await screen.findByRole('tab', { name: 'Скрытые' }))
+    await user.click(await screen.findByRole('button', { name: 'Скрытые' }))
 
     expect(await screen.findByText('Скрытая')).toBeInTheDocument()
     expect(mockedMine).toHaveBeenLastCalledWith({ status: 'hidden' })
@@ -122,7 +122,7 @@ describe('MyItemsPage', () => {
     )
 
     renderPage()
-    await user.click(await screen.findByRole('tab', { name: 'Скрытые' }))
+    await user.click(await screen.findByRole('button', { name: 'Скрытые' }))
     await user.click(await screen.findByRole('button', { name: 'Показать' }))
 
     expect(mockedShow).toHaveBeenCalledWith('item-1')

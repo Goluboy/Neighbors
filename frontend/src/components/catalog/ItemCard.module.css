@@ -122,7 +122,7 @@
 
 .skeletonLine {
   background-color: var(--color-bg-soft);
-  border-radius: var(--space-xs);
+  border-radius: 4px; /* скелетон-линия с радиусом 4 — радиусного токена 4px нет */
   animation: pulse 1.2s ease-in-out infinite;
 }
 

@@ -17,6 +17,33 @@
   color: var(--color-text-secondary);
 }
 
+/* Ошибка загрузки профиля (как в CatalogPage). */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-2xl) 0;
+  text-align: center;
+}
+
+.retryButton {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  opacity: 0.9;
+}
+
 /* Шапка профиля: аватар, имя, телефон, рейтинг, «Редактировать». */
 .head {
   display: flex;

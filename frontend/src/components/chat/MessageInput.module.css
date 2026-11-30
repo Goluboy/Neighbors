@@ -10,6 +10,12 @@
   border-radius: var(--radius-md);
 }
 
+/* Видимый фокус контейнера: сам input без outline (как в ui/Input). */
+.composer:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+}
+
 .attach {
   display: flex;
   align-items: center;

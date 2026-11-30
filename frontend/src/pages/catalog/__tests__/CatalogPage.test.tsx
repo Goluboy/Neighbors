@@ -169,7 +169,7 @@ describe('CatalogPage', () => {
     renderPage()
 
     await screen.findByText('Дрель 0')
-    await user.click(screen.getByRole('tab', { name: 'Ремонт' }))
+    await user.click(screen.getByRole('button', { name: 'Ремонт' }))
 
     await waitFor(() => {
       expect(mockedCatalogList).toHaveBeenLastCalledWith(

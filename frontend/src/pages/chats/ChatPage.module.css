@@ -83,37 +83,22 @@
   padding: var(--space-xl) 0;
 }
 
-/* Empty / error state (как на карточке товара). */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-2xl) 0;
-  text-align: center;
+/* Кнопка «Повторить» при transient-ошибке загрузки сделки. */
+.retryButton {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.emptyCircle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: var(--color-bg-soft);
-  color: var(--color-neutral-muted);
-}
-
-.emptyTitle {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.emptyText {
-  color: var(--color-text-secondary);
-  margin: 0;
+.retryButton:hover {
+  opacity: 0.9;
 }
 
 .backLink {

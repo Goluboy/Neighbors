@@ -44,6 +44,12 @@
   outline: none;
 }
 
+/* Видимый фокус с клавиатуры: подсветка карточки-обёртки. */
+.dateField:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+}
+
 .depositNote {
   display: flex;
   align-items: center;

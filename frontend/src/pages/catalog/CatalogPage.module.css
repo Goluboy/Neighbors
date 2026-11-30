@@ -33,7 +33,7 @@
   height: 32px;
   padding: 0 var(--space-md);
   background-color: var(--color-bg-soft);
-  border-radius: var(--space-lg);
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 500;
   color: var(--color-accent);
@@ -126,7 +126,7 @@
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px 24px;
+  gap: 28px var(--space-xl);
 }
 
 /* Пагинация. */
@@ -135,7 +135,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-sm);
-  margin-top: 32px;
+  margin-top: var(--space-2xl);
 }
 
 .loadMore {

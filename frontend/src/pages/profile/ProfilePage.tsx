@@ -22,7 +22,7 @@ import styles from './ProfilePage.module.css'
 /** Экран «Профиль» (макет 2026-63): просмотр + редактирование (имя, био, локация). */
 export default function ProfilePage() {
   const queryClient = useQueryClient()
-  const profile = useMyProfile()
+  const { data: profile, isError: isProfileError, refetch: refetchProfile } = useMyProfile()
 
   const [isEditing, setIsEditing] = useState(false)
   const [profileValues, setProfileValues] = useState<ProfileFormValues>({ name: '', bio: '' })
@@ -51,6 +51,19 @@ export default function ProfilePage() {
       )
     },
   })
+
+  if (isProfileError) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.error}>
+          <p className={styles.errorText}>Не удалось загрузить профиль. Попробуйте ещё раз.</p>
+          <button type="button" className={styles.retryButton} onClick={() => refetchProfile()}>
+            Повторить
+          </button>
+        </div>
+      </main>
+    )
+  }
 
   if (profile === undefined) {
     return (
@@ -128,9 +141,12 @@ export default function ProfilePage() {
                 {profileErrors.name}
               </p>
             )}
-            <p className={`h-label ${styles.sectionLabel}`}>О себе</p>
+            <p id="profile-bio-label" className={`h-label ${styles.sectionLabel}`}>
+              О себе
+            </p>
             <textarea
               className={styles.textarea}
+              aria-labelledby="profile-bio-label"
               value={profileValues.bio}
               onChange={(event) =>
                 setProfileValues((current) => ({ ...current, bio: event.target.value }))

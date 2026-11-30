@@ -11,11 +11,10 @@ interface CategoryChipsProps {
 /** Чипы категорий: «Все вещи» + GET /categories; активный — accent bg, белый текст. */
 export default function CategoryChips({ categories, activeId, onSelect }: CategoryChipsProps) {
   return (
-    <div className={styles.chips} role="tablist" aria-label="Категории">
+    <div className={styles.chips}>
       <button
         type="button"
-        role="tab"
-        aria-selected={activeId === null}
+        aria-pressed={activeId === null}
         className={
           activeId === null ? `${styles.chip} ${styles.chipActive}` : styles.chip
         }
@@ -27,8 +26,7 @@ export default function CategoryChips({ categories, activeId, onSelect }: Catego
         <button
           key={category.id}
           type="button"
-          role="tab"
-          aria-selected={activeId === category.id}
+          aria-pressed={activeId === category.id}
           className={
             activeId === category.id
               ? `${styles.chip} ${styles.chipActive}`

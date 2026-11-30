@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { itemsApi } from '../../api/endpoints'
 import { ApiError } from '../../api/errors'
-import { ArrowLeftIcon } from '../../components/icons'
+import { ArrowLeftIcon, BoxIcon } from '../../components/icons'
 import BookingRequestForm from '../../components/item/BookingRequestForm'
 import OwnerBlock from '../../components/item/OwnerBlock'
 import OwnerPanel from '../../components/item/OwnerPanel'
 import PhotoGallery from '../../components/item/PhotoGallery'
 import { getItemViewMode } from '../../components/item/viewMode'
+import EmptyState from '../../components/ui/EmptyState'
 import { useAuth } from '../../auth/AuthContext'
 import { formatDeposit, formatPrice } from '../../utils/format'
 import styles from './ItemDetailPage.module.css'
@@ -35,20 +36,25 @@ export default function ItemDetailPage() {
     const notFound = itemQuery.error instanceof ApiError && itemQuery.error.status === 404
     return (
       <main className={styles.page}>
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>
-            {notFound ? 'Объявление не найдено' : 'Не удалось загрузить объявление'}
-          </p>
-          <p className={`h-body ${styles.emptyText}`}>
-            {notFound
-              ? 'Возможно, вещь уже удалена или скрыта владельцем.'
-              : 'Попробуйте ещё раз позже.'}
-          </p>
+        <EmptyState
+          icon={<BoxIcon size={40} />}
+          title={notFound ? 'Объявление не найдено' : 'Не удалось загрузить объявление'}
+          text={notFound ? 'Возможно, вещь уже удалена или скрыта владельцем.' : undefined}
+        >
+          {!notFound && (
+            <button
+              type="button"
+              className={styles.retryButton}
+              onClick={() => void itemQuery.refetch()}
+            >
+              Повторить
+            </button>
+          )}
           <Link to="/catalog" className={styles.backLink}>
             <ArrowLeftIcon size={16} />
             Вернуться в каталог
           </Link>
-        </div>
+        </EmptyState>
       </main>
     )
   }

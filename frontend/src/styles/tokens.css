@@ -11,6 +11,8 @@
   --color-text-secondary: #6b756f;
   --color-text-primary: #172a22;
   --color-accent: #24654f;
+  --color-accent-hover: #1d5341; /* затемнённый accent для hover */
+  --color-accent-ring: rgba(36, 101, 79, 0.2); /* focus-ring accent */
   --color-danger: #b3261e;
 
   /* Spacing */

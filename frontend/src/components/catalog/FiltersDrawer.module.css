@@ -46,7 +46,7 @@
   width: 36px;
   height: 36px;
   border: none;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-bg-soft);
   color: var(--color-text-primary);
   cursor: pointer;
@@ -209,7 +209,7 @@
   width: 20px;
   height: 20px;
   margin-top: 2px;
-  border-radius: var(--space-xs);
+  border-radius: 4px; /* 20×20 чекбокс с радиусом 4 по макету — радиусного токена 4px нет */
   border: 1px solid var(--color-border);
   background-color: var(--color-white);
   color: var(--color-white);

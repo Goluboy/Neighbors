@@ -61,7 +61,7 @@
 }
 
 .cell:focus-visible {
-  box-shadow: 0 0 0 3px rgba(36, 101, 79, 0.2);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
 }
 
 .error {
@@ -87,7 +87,7 @@
 }
 
 .submit:hover:not(:disabled) {
-  background-color: #1d5341;
+  background-color: var(--color-accent-hover);
 }
 
 .submit:disabled {

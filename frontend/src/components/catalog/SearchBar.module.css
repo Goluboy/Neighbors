@@ -35,6 +35,12 @@
   outline: none;
 }
 
+/* Видимый фокус с клавиатуры: контейнер подсвечивается ring'ом. */
+.search:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Чип со шорткатом ⌘ K справа. */
 .shortcut {
   position: absolute;
@@ -43,7 +49,7 @@
   align-items: center;
   padding: var(--space-xs);
   background-color: var(--color-white);
-  border-radius: var(--space-xs);
+  border-radius: 4px; /* чип ⌘K с радиусом 4 по макету — радиусного токена 4px нет */
   font-size: 10px;
   color: var(--color-text-secondary);
 }

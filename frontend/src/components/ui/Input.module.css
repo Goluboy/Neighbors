@@ -28,7 +28,7 @@
 
 .input:focus-visible {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(36, 101, 79, 0.2); /* focus-ring accent */
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
 }
 
 .input:disabled {

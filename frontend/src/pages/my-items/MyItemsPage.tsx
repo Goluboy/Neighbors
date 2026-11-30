@@ -5,23 +5,12 @@ import { itemsApi } from '../../api/endpoints'
 import type { Item } from '../../api/types'
 import { BoxIcon, PlusIcon } from '../../components/icons'
 import Button from '../../components/ui/Button'
+import EmptyState from '../../components/ui/EmptyState'
 import { ACTIVE_TAB, HIDDEN_TAB, isActiveItem, mineQueryFor, type MyItemsTab } from './tabs'
+import { extractListItems } from '../../utils/listResponse'
 import styles from './MyItemsPage.module.css'
 
 const SKELETON_COUNT = 4
-
-/**
- * Ответ GET /items/me может прийти массивом (текущая реализация бэка) или
- * { items, next_cursor } (контракт docs/openapi.yaml) — нормализуем оба варианта
- * (аналогично списку чатов).
- */
-function extractItems(response: unknown): Item[] {
-  if (Array.isArray(response)) {
-    return response as Item[]
-  }
-  const maybe = response as { items?: Item[] } | null
-  return maybe?.items ?? []
-}
 
 /** Серый скелетон строки карточки на время загрузки. */
 function SkeletonRow() {
@@ -162,7 +151,7 @@ export default function MyItemsPage() {
 
   const isLoading = itemsQuery.isLoading
   const isError = itemsQuery.isError
-  const items = extractItems(itemsQuery.data).filter((item) =>
+  const items = extractListItems<Item>(itemsQuery.data).filter((item) =>
     tab.id === 'hidden' ? !isActiveItem(item) : isActiveItem(item),
   )
   const isEmpty = !isLoading && !isError && items.length === 0
@@ -177,13 +166,12 @@ export default function MyItemsPage() {
         </Link>
       </div>
 
-      <div className={styles.tabs} role="tablist" aria-label="Статусы объявлений">
+      <div className={styles.tabs}>
         {[ACTIVE_TAB, HIDDEN_TAB].map((t) => (
           <button
             key={t.id}
             type="button"
-            role="tab"
-            aria-selected={t.id === tab.id}
+            aria-pressed={t.id === tab.id}
             className={`${styles.tab} ${t.id === tab.id ? styles.tabActive : ''}`}
             onClick={() => setTab(t)}
           >
@@ -193,7 +181,7 @@ export default function MyItemsPage() {
       </div>
 
       {isLoading && (
-        <div className={styles.list} aria-label="Загрузка объявлений">
+        <div className={styles.list} role="status" aria-label="Загрузка объявлений">
           {Array.from({ length: SKELETON_COUNT }, (_, index) => (
             <SkeletonRow key={index} />
           ))}
@@ -210,25 +198,23 @@ export default function MyItemsPage() {
       )}
 
       {isEmpty && (
-        <div className={styles.empty}>
-          <div className={styles.emptyCircle} aria-hidden="true">
-            <BoxIcon size={40} />
-          </div>
-          <p className={styles.emptyTitle}>
-            {tab.id === 'hidden' ? 'Скрытых объявлений нет' : 'Здесь пока ничего нет'}
-          </p>
-          <p className={`h-body-small ${styles.emptyText}`}>
-            {tab.id === 'hidden'
+        <EmptyState
+          className={styles.emptyCard}
+          icon={<BoxIcon size={40} />}
+          title={tab.id === 'hidden' ? 'Скрытых объявлений нет' : 'Здесь пока ничего нет'}
+          text={
+            tab.id === 'hidden'
               ? 'Скрытые из каталога объявления появятся здесь.'
-              : 'Поделитесь вещью — соседи наверняка оценят.'}
-          </p>
+              : 'Поделитесь вещью — соседи наверняка оценят.'
+          }
+        >
           {tab.id === 'active' && (
             <Link to="/items/new" className={styles.shareButton}>
               <PlusIcon size={16} />
               <span>Поделиться вещью</span>
             </Link>
           )}
-        </div>
+        </EmptyState>
       )}
 
       {!isLoading && !isError && items.length > 0 && (

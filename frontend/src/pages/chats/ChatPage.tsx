@@ -7,6 +7,7 @@ import type { BookingAction, BookingIssueType, BookingRole } from '../../api/typ
 import BookingSidePanel from '../../components/chat/BookingSidePanel'
 import MessageInput from '../../components/chat/MessageInput'
 import MessageList from '../../components/chat/MessageList'
+import EmptyState from '../../components/ui/EmptyState'
 import { InfoIcon, MessageIcon } from '../../components/icons'
 import { useBookingMessages } from '../../hooks/useBookingMessages'
 import { useAuth } from '../../auth/AuthContext'
@@ -76,22 +77,28 @@ export default function ChatPage() {
     const notFound = bookingQuery.error instanceof ApiError && bookingQuery.error.status === 404
     return (
       <main className={styles.page}>
-        <div className={styles.empty}>
-          <div className={styles.emptyCircle} aria-hidden="true">
-            <MessageIcon size={40} />
-          </div>
-          <p className={styles.emptyTitle}>
-            {notFound ? 'Сделка не найдена' : 'Не удалось загрузить сделку'}
-          </p>
-          <p className={`h-body ${styles.emptyText}`}>
-            {notFound
+        <EmptyState
+          icon={<MessageIcon size={40} />}
+          title={notFound ? 'Сделка не найдена' : 'Не удалось загрузить сделку'}
+          text={
+            notFound
               ? 'Возможно, бронь удалена или вы не являетесь её участником.'
-              : 'Попробуйте ещё раз позже.'}
-          </p>
+              : undefined
+          }
+        >
+          {!notFound && (
+            <button
+              type="button"
+              className={styles.retryButton}
+              onClick={() => void bookingQuery.refetch()}
+            >
+              Повторить
+            </button>
+          )}
           <Link to="/chats" className={styles.backLink}>
             Ко всем диалогам
           </Link>
-        </div>
+        </EmptyState>
       </main>
     )
   }
@@ -105,15 +112,11 @@ export default function ChatPage() {
   if (role === null) {
     return (
       <main className={styles.page}>
-        <div className={styles.empty}>
-          <div className={styles.emptyCircle} aria-hidden="true">
-            <InfoIcon size={40} />
-          </div>
-          <p className={styles.emptyTitle}>Нет доступа к этой сделке</p>
+        <EmptyState icon={<InfoIcon size={40} />} title="Нет доступа к этой сделке">
           <Link to="/chats" className={styles.backLink}>
             Ко всем диалогам
           </Link>
-        </div>
+        </EmptyState>
       </main>
     )
   }

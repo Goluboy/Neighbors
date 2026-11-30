@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { BookingAction, BookingDetails, BookingIssueType, BookingRole } from '../../api/types'
-import { formatBookingDates, formatBookingStatus } from '../../utils/format'
+import { formatBookingDates, formatBookingStatus, formatDeposit } from '../../utils/format'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import {
@@ -76,7 +76,7 @@ export default function BookingSidePanel({
         </p>
         <p className={`h-caption ${styles.deposit}`}>
           {booking.deposit_held_amount > 0
-            ? `Залог ${booking.deposit_held_amount} ₽`
+            ? formatDeposit(booking.deposit_held_amount)
             : 'Без залога'}
         </p>
       </div>

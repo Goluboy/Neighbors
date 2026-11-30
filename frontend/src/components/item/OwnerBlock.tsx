@@ -1,4 +1,5 @@
 import type { UserPublic } from '../../api/types'
+import { pluralizeReviews } from '../../utils/format'
 import { UserIcon } from '../icons'
 import styles from './OwnerBlock.module.css'
 
@@ -22,8 +23,7 @@ export default function OwnerBlock({ owner, isOwner }: OwnerBlockProps) {
       <div className={styles.info}>
         <p className={`h-body-small ${styles.name}`}>{isOwner ? 'Ваше объявление' : owner.name}</p>
         <p className={`h-caption ${styles.meta}`}>
-          Рейтинг {owner.rating} · {owner.reviews_count}{' '}
-          {owner.reviews_count === 1 ? 'отзыв' : owner.reviews_count >= 2 && owner.reviews_count <= 4 ? 'отзыва' : 'отзывов'}
+          Рейтинг {owner.rating} · {owner.reviews_count} {pluralizeReviews(owner.reviews_count)}
         </p>
       </div>
     </div>

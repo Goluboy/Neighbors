@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RentalFormat } from '../../api/types'
 import { formatDistance } from '../../utils/format'
 import { CheckIcon, CloseIcon } from '../icons'
@@ -205,6 +205,15 @@ function FiltersDrawerBody({
   const [depositMin, setDepositMin] = useState(filters.depositMin ?? 0)
   const [depositMax, setDepositMax] = useState(filters.depositMax ?? MAX_DEPOSIT)
 
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  // aria-modal-диалог: при открытии фокус внутрь, при закрытии — обратно на открывшую кнопку.
+  useEffect(() => {
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeButtonRef.current?.focus()
+    return () => previouslyFocused?.focus()
+  }, [])
+
   function toggleDealType(value: RentalFormat) {
     setDealTypes((current) =>
       current.includes(value)
@@ -234,7 +243,13 @@ function FiltersDrawerBody({
     <aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Фильтры">
         <header className={styles.header}>
           <h2 className={styles.title}>Фильтры</h2>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Закрыть фильтры">
+          <button
+            type="button"
+            ref={closeButtonRef}
+            className={styles.close}
+            onClick={onClose}
+            aria-label="Закрыть фильтры"
+          >
             <CloseIcon size={18} />
           </button>
           <p className={styles.subtitle}>Найдите именно то, что нужно — рядом с домом.</p>

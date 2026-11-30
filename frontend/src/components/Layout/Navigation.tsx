@@ -26,7 +26,7 @@ interface NavigationProps {
 
 /** Шапка (макет 2005:8): лого, город, табы, колокольчик, аватар, CTA. Высота 80. */
 export default function Navigation({ unreadCount = 0 }: NavigationProps) {
-  const profile = useMyProfile()
+  const { data: profile } = useMyProfile()
   const city = cityFromProfile(profile ?? null)
 
   return (
@@ -55,7 +55,11 @@ export default function Navigation({ unreadCount = 0 }: NavigationProps) {
       </nav>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.bell} aria-label="Уведомления">
+        <button
+          type="button"
+          className={styles.bell}
+          aria-label={unreadCount > 0 ? `Уведомления, ${unreadCount} непрочитанных` : 'Уведомления'}
+        >
           <BellIcon size={22} />
           {unreadCount > 0 && <span className={styles.unreadDot} aria-hidden="true" />}
         </button>

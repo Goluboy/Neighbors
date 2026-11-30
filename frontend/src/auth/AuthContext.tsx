@@ -10,6 +10,7 @@ import {
 import { authApi, usersApi } from '../api/endpoints'
 import type { TokenResponse, UserProfile, UserPublic } from '../api/types'
 import { clearTokens, getAccessToken, setTokens } from './storage'
+import { MOCK_ACCESS_TOKEN, MOCK_USER, isMockAuth, mockLogin } from './mockAuth'
 
 interface AuthContextValue {
   user: UserPublic | null
@@ -35,13 +36,17 @@ function profileAsUser(profile: UserProfile): UserPublic {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserPublic | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(() => getAccessToken() !== null)
+  // В мок-режиме (VITE_MOCK_AUTH=1) сети нет: сохранённый токен-заглушка
+  // означает авторизованность без загрузки профиля.
+  const [user, setUser] = useState<UserPublic | null>(() =>
+    isMockAuth() && getAccessToken() === MOCK_ACCESS_TOKEN ? MOCK_USER : null,
+  )
+  const [isLoading, setIsLoading] = useState<boolean>(() => !isMockAuth() && getAccessToken() !== null)
 
   // При старте: если есть токен — пробуем загрузить профиль.
   useEffect(() => {
     let cancelled = false
-    if (!getAccessToken()) {
+    if (isMockAuth() || !getAccessToken()) {
       return
     }
     usersApi.me()
@@ -61,12 +66,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (phone: string, code: string) => {
+    if (isMockAuth()) {
+      const tokens = mockLogin(phone, code)
+      setTokens(tokens.access_token, tokens.refresh_token)
+      setUser(tokens.user)
+      return
+    }
     const tokens: TokenResponse = await authApi.verify(phone, code)
     setTokens(tokens.access_token, tokens.refresh_token)
     setUser(tokens.user)
   }, [])
 
-  const sendCode = useCallback((phone: string) => authApi.sendCode(phone), [])
+  const sendCode = useCallback(async (phone: string) => {
+    if (isMockAuth()) {
+      return
+    }
+    await authApi.sendCode(phone)
+  }, [])
 
   const logout = useCallback(() => {
     clearTokens()

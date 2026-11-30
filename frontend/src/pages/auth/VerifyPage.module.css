@@ -41,6 +41,9 @@
 .cell,
 .cellFilled {
   flex: 1;
+  /* Инпуты имеют intrinsic ширину под size по умолчанию — без этого
+     flex не сожмёт их внутрь карточки. */
+  min-width: 0;
   height: 64px;
   text-align: center;
   font-family: inherit;

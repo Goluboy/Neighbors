@@ -6,11 +6,11 @@ import Layout from './components/Layout/Layout'
 import CatalogPage from './pages/CatalogPage'
 import ChatsPage from './pages/ChatsPage'
 import ItemDetailPage from './pages/ItemDetailPage'
-import LoginPage from './pages/LoginPage'
+import LoginPage from './pages/auth/LoginPage'
 import MyItemsPage from './pages/MyItemsPage'
 import NewItemPage from './pages/NewItemPage'
 import ProfilePage from './pages/ProfilePage'
-import VerifyPage from './pages/VerifyPage'
+import VerifyPage from './pages/auth/VerifyPage'
 
 /** Защищённый маршрут: неавторизованных отправляет на /login. */
 export function RequireAuth() {

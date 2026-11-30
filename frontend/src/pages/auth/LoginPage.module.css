@@ -1,0 +1,79 @@
+/* Карточка входа (Figma 2026:2): белый, бордер, radius 14, p 40, width 480. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 480px;
+  padding: 40px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Заголовок 32 SemiBold на auth-карточке (крупнее общего h-heading 28). */
+.title {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Телефонное поле: h 52, p 14, placeholder #6b756f (Figma 2026:2). */
+.phoneInput {
+  height: 52px;
+  padding: 0 14px;
+}
+
+.phoneInput::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.error {
+  font-size: 12px;
+  color: var(--color-danger);
+  margin: 0;
+}
+
+/* Кнопка «Получить код»: h 48, radius 8, во всю ширину. */
+.submit {
+  height: 48px;
+  width: 100%;
+  margin-top: var(--space-sm);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin: 0;
+}
+
+/* Мобильная адаптация: карточка 100% ширины. */
+@media (max-width: 640px) {
+  .card {
+    width: 100%;
+    padding: var(--space-xl);
+  }
+}

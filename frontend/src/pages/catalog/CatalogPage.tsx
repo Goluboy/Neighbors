@@ -153,8 +153,7 @@ export default function CatalogPage() {
               ))}
             </div>
 
-            {(catalogQuery.hasNextPage || items.length > 0) && (
-              <div className={styles.pagination}>
+            <div className={styles.pagination}>
                 {catalogQuery.hasNextPage && (
                   <button
                     type="button"
@@ -171,7 +170,6 @@ export default function CatalogPage() {
                     : `Показано ${items.length}`}
                 </p>
               </div>
-            )}
           </>
         )}
       </section>

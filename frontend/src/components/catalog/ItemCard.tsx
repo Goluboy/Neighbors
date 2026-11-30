@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { CatalogItem } from '../../api/types'
 import { formatDealBadge, formatDeposit, formatDistance, formatPrice } from '../../utils/format'
-import { HeartIcon, PinIcon, SearchIcon } from '../icons'
+import { BoxIcon, HeartIcon, PinIcon } from '../icons'
 import styles from './ItemCard.module.css'
 
 /** Серый скелетон карточки на время загрузки. */
@@ -33,7 +33,7 @@ export default function ItemCard({ item }: ItemCardProps) {
           <img src={item.main_photo_url} alt={item.title} className={styles.photoImage} />
         ) : (
           <div className={styles.photoPlaceholder} aria-hidden="true">
-            <SearchIcon size={32} />
+            <BoxIcon size={32} />
           </div>
         )}
         <span className={styles.formatChip}>{formatDealBadge(item.deal_type)}</span>

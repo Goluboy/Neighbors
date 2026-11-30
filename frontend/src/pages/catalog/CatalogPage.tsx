@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { categoriesApi, catalogApi } from '../../api/endpoints'
 import type { CatalogItem, CatalogMode, UUID } from '../../api/types'
+import { useMyProfile } from '../../hooks/useMyProfile'
+import { cityFromProfile } from '../../utils/city'
 import { ChevronDownIcon, FilterIcon, PinIcon } from '../../components/icons'
 import CategoryChips from '../../components/catalog/CategoryChips'
 import EmptyState from '../../components/catalog/EmptyState'
@@ -18,7 +20,6 @@ import {
 import styles from './CatalogPage.module.css'
 
 const PAGE_SIZE = 8
-const CITY_NAME = 'Екатеринбург'
 
 /** Экран Catalog (макеты 2005:2 / 2005:4 / 4019:89). */
 export default function CatalogPage() {
@@ -26,6 +27,8 @@ export default function CatalogPage() {
   const [q, setQ] = useState('')
   const [filters, setFilters] = useState<CatalogFilters>(DEFAULT_FILTERS)
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
+  const profile = useMyProfile()
+  const city = cityFromProfile(profile ?? null)
 
   const categoriesQuery = useQuery({
     queryKey: ['categories'],
@@ -142,7 +145,7 @@ export default function CatalogPage() {
         )}
 
         {isEmpty && (
-          <EmptyState city={CITY_NAME} showCityButton={showCityButton} onSearchCity={searchAcrossCity} />
+          <EmptyState city={city} showCityButton={showCityButton} onSearchCity={searchAcrossCity} />
         )}
 
         {!isLoading && !isError && items.length > 0 && (

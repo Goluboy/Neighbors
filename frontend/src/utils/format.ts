@@ -21,6 +21,27 @@ export function pluralizeThings(count: number): string {
   return 'вещей'
 }
 
+/** Русское склонение по формам [одна, две-четыре, пять-двадцать]. */
+export function pluralize(count: number, forms: [string, string, string]): string {
+  const mod100 = Math.abs(count) % 100
+  const mod10 = mod100 % 10
+  if (mod100 >= 11 && mod100 <= 14) {
+    return forms[2]
+  }
+  if (mod10 === 1) {
+    return forms[0]
+  }
+  if (mod10 >= 2 && mod10 <= 4) {
+    return forms[1]
+  }
+  return forms[2]
+}
+
+/** Русское склонение слова «отзыв»: 1 отзыв / 2–4 отзыва / 5–20 отзывов. */
+export function pluralizeReviews(count: number): string {
+  return pluralize(count, ['отзыв', 'отзыва', 'отзывов'])
+}
+
 /**
  * Расстояние в человекочитаемом виде: до 1000 м — метры («250 м»),
  * дальше — километры с одним знаком после запятой («1,5 км»).

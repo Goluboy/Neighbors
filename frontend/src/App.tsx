@@ -8,9 +8,9 @@ import ChatsPage from './pages/chats/ChatsPage'
 import ChatPage from './pages/chats/ChatPage'
 import ItemDetailPage from './pages/item/ItemDetailPage'
 import LoginPage from './pages/auth/LoginPage'
-import MyItemsPage from './pages/MyItemsPage'
+import MyItemsPage from './pages/my-items/MyItemsPage'
 import NewItemPage from './pages/item/NewItemPage'
-import ProfilePage from './pages/ProfilePage'
+import ProfilePage from './pages/profile/ProfilePage'
 import VerifyPage from './pages/auth/VerifyPage'
 
 /** Защищённый маршрут: неавторизованных отправляет на /login. */

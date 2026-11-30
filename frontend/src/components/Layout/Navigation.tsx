@@ -1,4 +1,6 @@
 import { NavLink } from 'react-router-dom'
+import { useMyProfile } from '../../hooks/useMyProfile'
+import { cityFromProfile } from '../../utils/city'
 import {
   BellIcon,
   BoxIcon,
@@ -24,6 +26,9 @@ interface NavigationProps {
 
 /** Шапка (макет 2005:8): лого, город, табы, колокольчик, аватар, CTA. Высота 80. */
 export default function Navigation({ unreadCount = 0 }: NavigationProps) {
+  const profile = useMyProfile()
+  const city = cityFromProfile(profile ?? null)
+
   return (
     <div className={styles.nav}>
       <NavLink to="/catalog" className={styles.logo}>
@@ -32,7 +37,7 @@ export default function Navigation({ unreadCount = 0 }: NavigationProps) {
 
       <button type="button" className={styles.location} aria-label="Выбрать город">
         <PinIcon className={styles.iconMuted} />
-        <span className={styles.locationCity}>Екатеринбург</span>
+        <span className={styles.locationCity}>{city}</span>
         <ChevronDownIcon size={16} className={styles.iconMuted} />
       </button>
 

@@ -122,6 +122,18 @@ export interface ItemDetails extends Item {
   distance_m: number | null
 }
 
+/** Параметры GET /items/me (по docs/openapi.yaml: status, cursor, limit). */
+export interface MyItemsQuery {
+  status?: ItemStatus
+  cursor?: string
+  limit?: number
+}
+
+export interface ItemListResponse {
+  items: Item[]
+  next_cursor: string | null
+}
+
 export interface ItemCreate {
   title: string
   description: string

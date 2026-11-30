@@ -7,6 +7,7 @@ import {
   formatDistance,
   formatMessageTime,
   formatPrice,
+  pluralizeReviews,
   pluralizeThings,
 } from '../format'
 
@@ -117,5 +118,19 @@ describe('formatMessageTime', () => {
   it('время сообщения в формате ЧЧ:ММ', () => {
     expect(formatMessageTime('2026-12-04T17:42:00Z')).toBe('17:42')
     expect(formatMessageTime('2026-12-04T09:05:00Z')).toBe('09:05')
+  })
+})
+
+describe('pluralizeReviews', () => {
+  it.each([
+    [1, 'отзыв'],
+    [2, 'отзыва'],
+    [5, 'отзывов'],
+    [11, 'отзывов'],
+    [12, 'отзывов'],
+    [21, 'отзыв'],
+    [100, 'отзывов'],
+  ])('%i → %s', (count, expected) => {
+    expect(pluralizeReviews(count)).toBe(expected)
   })
 })

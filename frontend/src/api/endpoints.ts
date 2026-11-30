@@ -17,10 +17,13 @@ import type {
   Item,
   ItemCreate,
   ItemDetails,
+  ItemListResponse,
   ItemUpdate,
+  Location,
   LocationUpdate,
   Message,
   MessageListResponse,
+  MyItemsQuery,
   NotificationListResponse,
   TokenResponse,
   TransactionListResponse,
@@ -57,7 +60,8 @@ export const usersApi = {
   updateMe(patch: UserUpdate): Promise<UserProfile> {
     return request(`${API_V1}/users/me`, { method: 'PATCH', body: patch })
   },
-  updateLocation(location: LocationUpdate): Promise<UserProfile> {
+  /** PUT /users/me/location — по контракту возвращает Location. */
+  updateLocation(location: LocationUpdate): Promise<Location> {
     return request(`${API_V1}/users/me/location`, {
       method: 'PUT',
       body: location,
@@ -84,8 +88,8 @@ export const itemsApi = {
   get(id: string): Promise<ItemDetails> {
     return request(`${API_V1}/items/${id}`)
   },
-  mine(status?: string): Promise<Item[]> {
-    return request(`${API_V1}/items/me`, { params: { status } })
+  mine(query: MyItemsQuery = {}): Promise<ItemListResponse> {
+    return request(`${API_V1}/items/me`, { params: { ...query } })
   },
   update(id: string, patch: ItemUpdate): Promise<Item> {
     return request(`${API_V1}/items/${id}`, { method: 'PATCH', body: patch })

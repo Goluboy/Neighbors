@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import type { CatalogResponse, Category } from '../../../api/types'
-import { catalogApi, categoriesApi } from '../../../api/endpoints'
+import type { CatalogResponse, Category, UserProfile } from '../../../api/types'
+import { catalogApi, categoriesApi, usersApi } from '../../../api/endpoints'
 import CatalogPage from '../CatalogPage'
 
 vi.mock('../../../api/endpoints', async (importOriginal) => {
@@ -13,11 +13,17 @@ vi.mock('../../../api/endpoints', async (importOriginal) => {
     ...actual,
     catalogApi: { ...actual.catalogApi, list: vi.fn() },
     categoriesApi: { ...actual.categoriesApi, list: vi.fn() },
+    usersApi: { ...actual.usersApi, me: vi.fn() },
   }
 })
 
 const mockedCatalogList = catalogApi.list as unknown as Mock
 const mockedCategoriesList = categoriesApi.list as unknown as Mock
+const mockedUsersMe = usersApi.me as unknown as Mock
+
+const PROFILE: Pick<UserProfile, 'location'> = {
+  location: { lat: 56.8389, lon: 60.6057, address_text: 'г. Екатеринбург, ул. Ленина, 1' },
+}
 
 const CATEGORIES: Category[] = [
   {
@@ -84,6 +90,8 @@ beforeEach(() => {
   mockedCatalogList.mockReset()
   mockedCategoriesList.mockReset()
   mockedCategoriesList.mockResolvedValue(CATEGORIES)
+  mockedUsersMe.mockReset()
+  mockedUsersMe.mockResolvedValue(PROFILE)
 })
 
 describe('CatalogPage', () => {

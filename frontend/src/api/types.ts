@@ -12,13 +12,15 @@ export type ISODateTime = string
 
 // ---------- Пользователи ----------
 
-/** Публичные данные пользователя (GET /users/{id}/public, TokenResponse.user). */
+/** Публичные данные пользователя (GET /users/{id}/public, владелец в ItemDetails/CatalogItem). */
 export interface UserPublic {
   id: UUID
   name: string
   avatar_url: string | null
   rating: number
   reviews_count: number
+  /** Дистанция до пользователя (в витрине каталога); null — неизвестна. */
+  distance_m: number | null
 }
 
 export interface Location {
@@ -147,12 +149,14 @@ export type CatalogMode = 'local' | 'city'
 export interface CatalogItem extends Item {
   owner: UserPublic
   distance_m: number | null
-  is_local: boolean
+  /** false — вещь из городского фолбэка (за пределами радиуса). */
+  is_local?: boolean
 }
 
 export interface CatalogMeta {
   mode: CatalogMode
-  total_in_radius: number
+  /** Сколько всего вещей в радиусе (если бэк отдаёт). */
+  total_in_radius?: number
 }
 
 export interface CatalogResponse {
@@ -161,12 +165,28 @@ export interface CatalogResponse {
   meta: CatalogMeta
 }
 
+/** Параметры GET /catalog — по docs/openapi.yaml. */
+export type CatalogSort =
+  | 'relevance'
+  | 'distance'
+  | 'newest'
+  | 'rating'
+  | 'price_asc'
+  | 'price_desc'
+
 export interface CatalogQuery {
   category_id?: UUID
   q?: string
+  /** Радиус локальной выдачи в км (по умолчанию на бэке 1.5). */
   radius_km?: number
   mode?: CatalogMode
-  availability?: boolean
+  sort?: CatalogSort
+  /** Формат сделки — одиночный (мультивыбор форматов фильтруется на клиенте). */
+  deal_type?: RentalFormat
+  /** Максимальный размер залога. */
+  deposit_max?: number
+  available_from?: ISODateTime
+  available_to?: ISODateTime
   cursor?: string
   limit?: number
 }

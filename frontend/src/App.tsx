@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'rea
 import { setUnauthorizedHandler } from './api/client'
 import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout/Layout'
-import CatalogPage from './pages/CatalogPage'
+import CatalogPage from './pages/catalog/CatalogPage'
 import ChatsPage from './pages/ChatsPage'
 import ItemDetailPage from './pages/ItemDetailPage'
 import LoginPage from './pages/auth/LoginPage'

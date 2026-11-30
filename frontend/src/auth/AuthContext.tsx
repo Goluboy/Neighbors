@@ -30,6 +30,7 @@ function profileAsUser(profile: UserProfile): UserPublic {
     avatar_url: profile.avatar_url,
     rating: profile.rating,
     reviews_count: profile.reviews_count,
+    distance_m: null,
   }
 }
 

@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import Navigation from './Navigation'
 import styles from './Navigation.module.css'
 
-function renderNavigation(initialPath = '/catalog') {
+function renderNavigation(initialPath = '/catalog', props: { unreadCount?: number } = {}) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
-      <Navigation />
+      <Navigation {...props} />
     </MemoryRouter>,
   )
 }
@@ -20,27 +20,46 @@ describe('Navigation', () => {
     expect(logo).toHaveAttribute('href', '/catalog')
   })
 
-  it('рендерит три ссылки навигации с нужными маршрутами', () => {
+  it('рендерит выбор города с заглушкой «Екатеринбург»', () => {
     renderNavigation()
 
-    expect(screen.getByRole('link', { name: 'Catalog' })).toHaveAttribute('href', '/catalog')
-    expect(screen.getByRole('link', { name: 'My Items' })).toHaveAttribute('href', '/my-items')
-    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/chats')
+    expect(screen.getByText('Екатеринбург')).toBeInTheDocument()
   })
 
-  it('выделяет активную ссылку', () => {
+  it('рендерит три таба с нужными маршрутами', () => {
+    renderNavigation()
+
+    expect(screen.getByRole('link', { name: /Каталог/ })).toHaveAttribute('href', '/catalog')
+    expect(screen.getByRole('link', { name: /Мои вещи/ })).toHaveAttribute('href', '/my-items')
+    expect(screen.getByRole('link', { name: /Сообщения/ })).toHaveAttribute('href', '/chats')
+  })
+
+  it('выделяет активный таб по маршруту', () => {
     renderNavigation('/my-items')
 
-    expect(screen.getByRole('link', { name: 'My Items' })).toHaveClass(styles.active)
+    expect(screen.getByRole('link', { name: /Мои вещи/ })).toHaveClass(styles.active)
+    expect(screen.getByRole('link', { name: /Каталог/ })).not.toHaveClass(styles.active)
   })
 
-  it('рендерит ссылку Profile и кнопку Share an item', () => {
+  it('рендерит аватар-ссылку на /profile и кнопку «Поделиться вещью» на /items/new', () => {
     renderNavigation()
 
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
-    expect(screen.getByRole('link', { name: /share an item/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Профиль' })).toHaveAttribute('href', '/profile')
+    expect(screen.getByRole('link', { name: /Поделиться вещью/ })).toHaveAttribute(
       'href',
       '/items/new',
     )
+  })
+
+  it('показывает красную точку у колокольчика только при unreadCount > 0', () => {
+    const { rerender } = renderNavigation('/catalog', { unreadCount: 0 })
+    expect(document.querySelector(`.${styles.unreadDot}`)).toBeNull()
+
+    rerender(
+      <MemoryRouter initialEntries={['/catalog']}>
+        <Navigation unreadCount={3} />
+      </MemoryRouter>,
+    )
+    expect(document.querySelector(`.${styles.unreadDot}`)).not.toBeNull()
   })
 })

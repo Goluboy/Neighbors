@@ -13,16 +13,17 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Контент: 1200 по макету (при 1440 — поля по 120). */
 .content {
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
-  /* Отступ сверху = высота хедера (64px) + --space-xl */
-  padding: calc(64px + var(--space-xl)) var(--space-xl) var(--space-2xl);
+  /* Отступ сверху = высота хедера (80px) + --space-xl */
+  padding: calc(80px + var(--space-xl)) var(--space-xl) var(--space-2xl);
 }
 
 @media (max-width: 768px) {
   .content {
-    /* Высота мобильного хедера 56px + --space-lg */
-    padding: calc(56px + var(--space-lg)) var(--space-lg) var(--space-xl);
+    /* Высота мобильного хедера 64px + --space-lg */
+    padding: calc(64px + var(--space-lg)) var(--space-lg) var(--space-xl);
   }
 }

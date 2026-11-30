@@ -129,8 +129,12 @@ export const bookingsApi = {
 }
 
 export const chatApi = {
-  listMessages(bookingId: string): Promise<MessageListResponse> {
-    return request(`${API_V1}/bookings/${bookingId}/messages`)
+  /** GET /bookings/{id}/messages — история по возрастанию id, постранично (cursor/limit по контракту). */
+  listMessages(
+    bookingId: string,
+    params: { cursor?: string; limit?: number } = {},
+  ): Promise<MessageListResponse> {
+    return request(`${API_V1}/bookings/${bookingId}/messages`, { params })
   },
   sendMessage(bookingId: string, content: string): Promise<Message> {
     return request(`${API_V1}/bookings/${bookingId}/messages`, {

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatBookingDates,
+  formatBookingStatus,
   formatDealBadge,
   formatDeposit,
   formatDistance,
+  formatMessageTime,
   formatPrice,
   pluralizeThings,
 } from '../format'
@@ -79,5 +82,40 @@ describe('formatDeposit', () => {
   it('«Залог {N} ₽»', () => {
     expect(formatDeposit(1000)).toBe('Залог 1000 ₽')
     expect(formatDeposit(0)).toBe('Залог 0 ₽')
+  })
+})
+
+describe('formatBookingStatus', () => {
+  it('русские подписи статусов брони по макетам', () => {
+    expect(formatBookingStatus('pending')).toBe('Ожидает подтверждения')
+    expect(formatBookingStatus('approved')).toBe('Забронировано')
+    expect(formatBookingStatus('rejected')).toBe('Отклонено')
+    expect(formatBookingStatus('rented')).toBe('В аренде')
+    expect(formatBookingStatus('returned')).toBe('Завершено')
+    expect(formatBookingStatus('disputed')).toBe('Спор')
+    expect(formatBookingStatus('cancelled')).toBe('Отменено')
+  })
+})
+
+describe('formatBookingDates', () => {
+  it('один месяц — «{день}–{день} {месяц}»', () => {
+    expect(formatBookingDates('2026-12-04T00:00:00Z', '2026-12-06T23:59:59Z')).toBe('4–6 дек.')
+  })
+
+  it('разные месяцы — «{день} {месяц} – {день} {месяц}»', () => {
+    expect(formatBookingDates('2026-12-30T00:00:00Z', '2027-01-02T23:59:59Z')).toBe(
+      '30 дек. – 2 янв.',
+    )
+  })
+
+  it('один день — «{день} {месяц}»', () => {
+    expect(formatBookingDates('2026-12-04T10:00:00Z', '2026-12-04T20:00:00Z')).toBe('4 дек.')
+  })
+})
+
+describe('formatMessageTime', () => {
+  it('время сообщения в формате ЧЧ:ММ', () => {
+    expect(formatMessageTime('2026-12-04T17:42:00Z')).toBe('17:42')
+    expect(formatMessageTime('2026-12-04T09:05:00Z')).toBe('09:05')
   })
 })

@@ -273,7 +273,7 @@ export interface MessageListResponse {
 }
 
 export interface UnreadCountResponse {
-  unread_count: number
+  total_unread: number
 }
 
 // ---------- Отзывы ----------

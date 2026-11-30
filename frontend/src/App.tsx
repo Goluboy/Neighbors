@@ -4,7 +4,8 @@ import { setUnauthorizedHandler } from './api/client'
 import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout/Layout'
 import CatalogPage from './pages/catalog/CatalogPage'
-import ChatsPage from './pages/ChatsPage'
+import ChatsPage from './pages/chats/ChatsPage'
+import ChatPage from './pages/chats/ChatPage'
 import ItemDetailPage from './pages/item/ItemDetailPage'
 import LoginPage from './pages/auth/LoginPage'
 import MyItemsPage from './pages/MyItemsPage'
@@ -59,6 +60,7 @@ export function AppRoutes() {
           <Route path="/items/new" element={<NewItemPage />} />
           <Route path="/items/:id" element={<ItemDetailPage />} />
           <Route path="/chats" element={<ChatsPage />} />
+          <Route path="/chats/:bookingId" element={<ChatPage />} />
           <Route path="/my-items" element={<MyItemsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/catalog" replace />} />

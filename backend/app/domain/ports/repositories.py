@@ -133,6 +133,15 @@ class DisputeRepository(Repository, ABC):
     @abstractmethod
     def list_by_status(self, status: str) -> Iterable: ...
 
+    @abstractmethod
+    def list_content(
+        self,
+        *,
+        reporter_id: int | None,
+        status: str | None,
+        target_type: str | None,
+    ) -> Iterable: ...
+
 
 class NotificationRepository(Repository, ABC):
     @abstractmethod

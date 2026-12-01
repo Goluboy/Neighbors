@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.enums import DisputeStatus, ReportTarget
+
 
 # ---------- Auth (UC-1) ----------
 class SendCodeRequest(BaseModel):
@@ -197,6 +199,19 @@ class NotificationOut(BaseModel):
 
 
 # ---------- Reports / Disputes (UC-9, UC-10) ----------
+class ReportOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    target_type: ReportTarget
+    target_id: int
+    reporter_id: int
+    reason: str
+    status: DisputeStatus
+    resolution: str | None
+    created_at: datetime
+
+
 class ReportCreate(BaseModel):
     target_type: str = Field(pattern="^(item|message|user)$")
     target_id: int

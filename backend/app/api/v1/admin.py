@@ -2,10 +2,12 @@
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_admin_service, require_moderator
-from app.api.schemas import DisputeResolve
+from app.api.deps import get_admin_service, get_report_service, require_moderator
+from app.api.schemas import DisputeResolve, ReportOut
+from app.domain.enums import DisputeStatus, ReportTarget
 from app.domain.identity import CurrentUser
 from app.services.admin_service import AdminService
+from app.services.report_service import ReportService
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_moderator)])
 
@@ -38,9 +40,13 @@ def resolve_dispute(
 
 
 # --- жалобы на контент (UC-10) ---
-@router.get("/reports", openapi_extra={"x-implementation-status": "not_implemented"})
-def list_reports():
-    raise NotImplementedError
+@router.get("/reports", response_model=list[ReportOut])
+def list_reports(
+    status: DisputeStatus | None = None,
+    target_type: ReportTarget | None = None,
+    service: ReportService = Depends(get_report_service),
+):
+    return service.list_for_moderation(status, target_type)
 
 
 @router.post(

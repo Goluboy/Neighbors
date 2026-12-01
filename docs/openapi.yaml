@@ -2547,14 +2547,14 @@ components:
       type: object
       properties:
         id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         target_type:
           type: string
           enum: [item, message, user]
         target_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reporter_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reason:
           type: string
         status:
@@ -2574,7 +2574,7 @@ components:
           type: string
           enum: [item, message, user]
         target_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reason:
           type: string
       required: [target_type, target_id, reason]

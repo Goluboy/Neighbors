@@ -15,7 +15,11 @@
 | wallet | GET /wallet, POST /wallet/top-up (заглушка), GET /wallet/transactions | UC-7 |
 | notifications | GET /notifications, POST /notifications/read, GET/PUT settings | UC-8 |
 | reports | POST /reports, GET /reports/me | UC-10 |
-| admin | GET /admin/disputes[/{id}], POST resolve; /admin/reports[/{id}/resolve]; /admin/users/{id}/ban/unban; /admin/categories | UC-9, UC-10 |
+| admin | GET /admin/disputes[/{id}], POST resolve; GET /admin/reports, POST /admin/reports/{id}/resolve; /admin/users/{id}/ban/unban; /admin/categories | UC-9, UC-10 |
+
+`GET /reports/me` returns only the authenticated user's content reports.
+`GET /admin/reports` is moderator-only and filters content reports by optional `status`
+and `target_type`.
 
 `GET /categories` возвращает только активные категории; несуществующий или неактивный slug
 в `GET /categories/{slug}` отвечает `404`.

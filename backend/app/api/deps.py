@@ -26,6 +26,7 @@ from app.services.chat_service import ChatService
 from app.services.item_service import ItemService
 from app.services.notification_service import NotificationService
 from app.services.profile_service import ProfileService
+from app.services.report_service import ReportService
 from app.services.review_service import ReviewService
 from app.services.wallet_service import WalletService
 
@@ -113,6 +114,10 @@ def get_notification_service(
 
 def get_admin_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> AdminService:
     return AdminService(uow=uow, disputes=uow.disputes)
+
+
+def get_report_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReportService:
+    return ReportService(disputes=uow.disputes)
 
 
 def get_current_user(

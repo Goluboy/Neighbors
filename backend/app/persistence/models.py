@@ -201,6 +201,22 @@ class Dispute(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    @property
+    def target_type(self) -> str:
+        if self.item_id is not None:
+            return "item"
+        if self.message_id is not None:
+            return "message"
+        return "user"
+
+    @property
+    def target_id(self) -> int | None:
+        if self.item_id is not None:
+            return self.item_id
+        if self.message_id is not None:
+            return self.message_id
+        return self.reported_user_id
+
 
 class Notification(Base):
     __tablename__ = "notifications"

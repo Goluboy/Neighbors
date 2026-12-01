@@ -282,6 +282,26 @@ class SqlDisputeRepository(BaseSqlRepo, DisputeRepository):
         stmt = select(m.Dispute).where(m.Dispute.status == status).order_by(m.Dispute.created_at)
         return list(self.db.scalars(stmt))
 
+    def list_content(
+        self,
+        *,
+        reporter_id: int | None,
+        status: str | None,
+        target_type: str | None,
+    ) -> Iterable:
+        stmt = select(m.Dispute).where(m.Dispute.kind == "content")
+        if reporter_id is not None:
+            stmt = stmt.where(m.Dispute.reporter_id == reporter_id)
+        if status is not None:
+            stmt = stmt.where(m.Dispute.status == status)
+        if target_type == "item":
+            stmt = stmt.where(m.Dispute.item_id.is_not(None))
+        elif target_type == "message":
+            stmt = stmt.where(m.Dispute.message_id.is_not(None))
+        elif target_type == "user":
+            stmt = stmt.where(m.Dispute.reported_user_id.is_not(None))
+        return list(self.db.scalars(stmt.order_by(m.Dispute.created_at.desc())))
+
 
 class SqlNotificationRepository(BaseSqlRepo, NotificationRepository):
     model = m.Notification

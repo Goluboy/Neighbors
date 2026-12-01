@@ -1159,12 +1159,15 @@ paths:
     post:
       tags: [reviews]
       summary: Поставить оценку
+      description: >-
+        Доступно участникам после возврата. Поздняя оценка принимается и публикуется сразу.
+        Повторная оценка отвечает 409.
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       requestBody:
         required: true
         content:
@@ -1178,15 +1181,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Review"
+        "409":
+          description: Бронь еще не возвращена или оценка уже отправлена
     get:
       tags: [reviews]
       summary: Обе оценки по сделке (только стороны)
+      description: >-
+        Своя оценка видна сразу; встречная — после взаимной оценки или через три дня после возврата.
+        Поздняя оценка принимается и публикуется сразу.
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       responses:
         "200":
           description: Оценки

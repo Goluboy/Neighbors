@@ -37,7 +37,7 @@ pending ──approve──> approved ──confirm-receipt──> rented ──
 2. UC-2/7: location, профиль, history.
 3. UC-6: items CRUD + загрузка фото в SeaweedFS.
 4. UC-3: catalog с PostGIS-радиусом + курсорная пагинация.
-5. UC-4/5: чат (REST+WS), reviews с is_visible.
+5. UC-4/5: чат (REST+WS); оценки после возврата реализованы.
 6. UC-8: notifications (лента + email-заглушка).
 7. UC-9/10: админка модератора.
 8. Фронтенд: страницы Login/Catalog/ItemCard/Bookings/Chat/Profile/Admin.

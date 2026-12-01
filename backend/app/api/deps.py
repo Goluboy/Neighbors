@@ -26,6 +26,7 @@ from app.services.chat_service import ChatService
 from app.services.item_service import ItemService
 from app.services.notification_service import NotificationService
 from app.services.profile_service import ProfileService
+from app.services.review_service import ReviewService
 from app.services.wallet_service import WalletService
 
 security = HTTPBearer()
@@ -86,6 +87,10 @@ def get_booking_service(
         notifications=uow.notifications,
         event_bus=event_bus,
     )
+
+
+def get_review_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReviewService:
+    return ReviewService(uow=uow, bookings=uow.bookings, reviews=uow.reviews)
 
 
 def get_chat_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ChatService:

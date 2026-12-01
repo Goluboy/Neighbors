@@ -189,7 +189,6 @@ class BookingService:
         booking.status = BookingStatus.returned
         self._release_deposit(booking)  # разморозка залога
         self._free_item(booking)
-        # TODO: открыть окно взаимных оценок (ReviewService, UC-5 шаг 6)
         self.uow.commit()
         return booking
 

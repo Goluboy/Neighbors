@@ -4,13 +4,14 @@
 Порты объявлены в app/domain/ports/repositories.py.
 """
 
+from datetime import datetime
 from typing import Iterable
 
 from sqlalchemy import func as sa_func
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
-from app.domain.enums import ItemStatus
+from app.domain.enums import BookingStatus, ItemStatus
 from app.domain.ports.repositories import (
     BookingRepository,
     CategoryRepository,
@@ -128,6 +129,10 @@ class SqlItemRepository(BaseSqlRepo, ItemRepository):
 class SqlBookingRepository(BaseSqlRepo, BookingRepository):
     model = m.Booking
 
+    def get_for_update(self, booking_id: int):
+        stmt = select(m.Booking).where(m.Booking.id == booking_id).with_for_update()
+        return self.db.scalar(stmt)
+
     def _list(self, column, user_id: int, status: str | None):
         stmt = select(m.Booking).where(column == user_id)
         if status:
@@ -210,6 +215,27 @@ class SqlReviewRepository(BaseSqlRepo, ReviewRepository):
 
     def list_for_booking(self, booking_id: int):
         return list(self.db.scalars(select(m.Review).where(m.Review.booking_id == booking_id)))
+
+    def publish_expired(
+        self,
+        cutoff: datetime,
+        *,
+        booking_id: int | None = None,
+        reviewee_id: int | None = None,
+    ) -> int:
+        returned_bookings = select(m.Booking.id).where(
+            m.Booking.status == BookingStatus.returned,
+            m.Booking.updated_at <= cutoff,
+        )
+        stmt = update(m.Review).where(
+            m.Review.is_visible.is_(False),
+            m.Review.booking_id.in_(returned_bookings),
+        )
+        if booking_id is not None:
+            stmt = stmt.where(m.Review.booking_id == booking_id)
+        if reviewee_id is not None:
+            stmt = stmt.where(m.Review.reviewee_id == reviewee_id)
+        return self.db.execute(stmt.values(is_visible=True)).rowcount or 0
 
     def list_visible_for_user(self, user_id: int, cursor: str | None, limit: int):
         stmt = select(m.Review).where(

@@ -5,6 +5,7 @@
 """
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any, Generic, Iterable, TypeVar
 
 T = TypeVar("T")
@@ -68,6 +69,9 @@ class ItemRepository(Repository, ABC):
 
 class BookingRepository(Repository, ABC):
     @abstractmethod
+    def get_for_update(self, booking_id: int) -> Any | None: ...
+
+    @abstractmethod
     def list_for_renter(self, renter_id: int, status: str | None) -> Iterable: ...
 
     @abstractmethod
@@ -98,6 +102,15 @@ class MessageRepository(Repository, ABC):
 class ReviewRepository(Repository, ABC):
     @abstractmethod
     def list_for_booking(self, booking_id: int) -> Iterable: ...
+
+    @abstractmethod
+    def publish_expired(
+        self,
+        cutoff: datetime,
+        *,
+        booking_id: int | None = None,
+        reviewee_id: int | None = None,
+    ) -> int: ...
 
     @abstractmethod
     def list_visible_for_user(

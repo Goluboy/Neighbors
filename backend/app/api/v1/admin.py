@@ -64,9 +64,15 @@ def resolve_report(report_id: int, action: str, comment: str = ""):
 
 
 # --- пользователи ---
-@router.post("/users/{user_id}/ban", openapi_extra={"x-implementation-status": "not_implemented"})
-def ban_user(user_id: int, reason: str = ""):
-    raise NotImplementedError  # причина видна заблокированному пользователю
+@router.post("/users/{user_id}/ban")
+def ban_user(
+    user_id: int,
+    reason: str = "",
+    mod: CurrentUser = Depends(require_moderator),
+    service: AdminService = Depends(get_admin_service),
+):
+    user = service.ban_user(user_id, mod.id, reason)
+    return {"id": user.id, "status": user.status.value}
 
 
 @router.post("/users/{user_id}/unban")

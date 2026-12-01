@@ -1618,26 +1618,30 @@ paths:
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                reason:
-                  type: string
-                duration_days:
-                  type: integer
-                  description: 0 = навсегда
+            type: integer
+        - name: reason
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: Заблокирован
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicUser"
+                type: object
+                required: [id, status]
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    type: string
+                    enum: [blocked]
+        "403":
+          description: Self-ban, moderator target, or missing moderator role
+        "404":
+          description: Пользователь не найден
 
   /admin/users/{id}/unban:
     post:

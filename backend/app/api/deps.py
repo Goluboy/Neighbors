@@ -141,7 +141,10 @@ def get_current_user(
     if record is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if record.status == UserStatus.blocked:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Account is blocked")
+        detail = "Account is blocked"
+        if record.ban_reason:
+            detail = f"{detail}: {record.ban_reason}"
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=detail)
     return CurrentUser(
         id=record.id,
         role=record.role,

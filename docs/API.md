@@ -31,6 +31,10 @@ and `target_type`.
 `201`; a duplicate `slug` returns `409`.
 `POST /admin/users/{id}/unban` requires moderator access, activates a blocked user, and returns
 `{"id": <int>, "status": "active"}`. An unknown user returns `404`.
+`POST /admin/users/{id}/ban` requires moderator access and accepts an optional `reason` query
+parameter. It returns `{"id": <int>, "status": "blocked"}`; unknown users return `404`, while
+self-ban and bans against moderator accounts return `403`. The reason is stored and shown in
+blocked users' `403` responses. Repeated bans replace the reason; unban clears it.
 `GET /items/me` требует авторизацию и возвращает массив объявлений текущего пользователя;
 параметр `status` фильтрует результат. `GET /items/{id}` также требует авторизацию:
 скрытое объявление доступно только владельцу, для остальных оно неотличимо от отсутствующего

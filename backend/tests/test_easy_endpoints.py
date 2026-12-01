@@ -142,6 +142,107 @@ def test_moderator_can_unban_user(client, db_session):
     assert blocked.status == UserStatus.active
 
 
+def test_moderator_can_ban_user_and_user_sees_reason(client, db_session):
+    moderator = User(phone="+79990000845", role=UserRole.moderator)
+    user = User(phone="+79990000846")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    response = client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        params={"reason": "Repeated harassment"},
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"id": user.id, "status": "blocked"}
+
+    blocked = client.get("/api/v1/users/me", headers=_headers(user))
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"] == "Account is blocked: Repeated harassment"
+
+
+def test_moderator_cannot_ban_self_or_another_moderator(client, db_session):
+    moderator = User(phone="+79990000847", role=UserRole.moderator)
+    other_moderator = User(phone="+79990000848", role=UserRole.moderator)
+    db_session.add_all([moderator, other_moderator])
+    db_session.commit()
+
+    self_ban = client.post(
+        f"/api/v1/admin/users/{moderator.id}/ban",
+        headers=_headers(moderator),
+    )
+    other_ban = client.post(
+        f"/api/v1/admin/users/{other_moderator.id}/ban",
+        headers=_headers(moderator),
+    )
+
+    assert self_ban.status_code == 403
+    assert self_ban.json()["error"]["code"] == "PERMISSION_DENIED"
+    assert other_ban.status_code == 403
+    assert other_ban.json()["error"]["code"] == "PERMISSION_DENIED"
+
+
+def test_ban_returns_404_for_unknown_user_and_requires_moderator(client, db_session):
+    moderator = User(phone="+79990000849", role=UserRole.moderator)
+    user = User(phone="+79990000850")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    missing = client.post(
+        "/api/v1/admin/users/999/ban",
+        headers=_headers(moderator),
+    )
+    forbidden = client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        headers=_headers(user),
+    )
+
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+    assert forbidden.status_code == 403
+
+
+def test_repeated_ban_replaces_reason(client, db_session):
+    moderator = User(phone="+79990000851", role=UserRole.moderator)
+    user = User(phone="+79990000852")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    for reason in ("First reason", "Updated reason"):
+        response = client.post(
+            f"/api/v1/admin/users/{user.id}/ban",
+            params={"reason": reason},
+            headers=_headers(moderator),
+        )
+        assert response.status_code == 200
+
+    blocked = client.get("/api/v1/users/me", headers=_headers(user))
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"] == "Account is blocked: Updated reason"
+
+
+def test_unban_clears_stored_reason(client, db_session):
+    moderator = User(phone="+79990000853", role=UserRole.moderator)
+    user = User(phone="+79990000854")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+    client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        params={"reason": "Repeated harassment"},
+        headers=_headers(moderator),
+    )
+
+    response = client.post(
+        f"/api/v1/admin/users/{user.id}/unban",
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200
+    db_session.refresh(user)
+    assert user.ban_reason is None
+
+
 def test_unban_rejects_unknown_user_and_non_moderator(client, db_session):
     moderator = User(phone="+79990000843", role=UserRole.moderator)
     user = User(phone="+79990000844")

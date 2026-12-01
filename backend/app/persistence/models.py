@@ -56,6 +56,7 @@ class User(Base):
     address_text: Mapped[str | None] = mapped_column(String(300))
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.user)
     status: Mapped[UserStatus] = mapped_column(Enum(UserStatus), default=UserStatus.active)
+    ban_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

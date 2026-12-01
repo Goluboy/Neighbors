@@ -15,14 +15,22 @@
 | wallet | GET /wallet, POST /wallet/top-up (заглушка), GET /wallet/transactions | UC-7 |
 | notifications | GET /notifications, POST /notifications/read, GET/PUT settings | UC-8 |
 | reports | POST /reports, GET /reports/me | UC-10 |
-| admin | GET /admin/disputes[/{id}], POST resolve; GET /admin/reports, POST /admin/reports/{id}/resolve; /admin/users/{id}/ban/unban; /admin/categories | UC-9, UC-10 |
+| admin | GET /admin/disputes[/{id}], POST resolve; GET /admin/reports, POST /admin/reports/{id}/resolve; /admin/users/{id}/ban/unban; GET/POST /admin/categories | UC-9, UC-10 |
 
+`POST /reports` accepts a report for an existing item, message, or user and returns the pending
+report with `201`. A pending report does not change target visibility; missing targets return
+`404`.
 `GET /reports/me` returns only the authenticated user's content reports.
 `GET /admin/reports` is moderator-only and filters content reports by optional `status`
 and `target_type`.
 
 `GET /categories` возвращает только активные категории; несуществующий или неактивный slug
 в `GET /categories/{slug}` отвечает `404`.
+`POST /admin/categories` requires moderator access and accepts `name`, `slug`, optional
+`description`, `icon_url`, `is_active`, and `sort_order`. It returns the created category with
+`201`; a duplicate `slug` returns `409`.
+`POST /admin/users/{id}/unban` requires moderator access, activates a blocked user, and returns
+`{"id": <int>, "status": "active"}`. An unknown user returns `404`.
 `GET /items/me` требует авторизацию и возвращает массив объявлений текущего пользователя;
 параметр `status` фильтрует результат. `GET /items/{id}` также требует авторизацию:
 скрытое объявление доступно только владельцу, для остальных оно неотличимо от отсутствующего

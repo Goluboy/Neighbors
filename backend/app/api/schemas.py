@@ -80,6 +80,20 @@ class CategoryOut(BaseModel):
     icon_url: str | None = None
 
 
+class CategoryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    slug: str = Field(min_length=1, max_length=50)
+    description: str | None = None
+    icon_url: str | None = Field(default=None, max_length=500)
+    is_active: bool = True
+    sort_order: int = 0
+
+
+class AdminCategoryOut(CategoryOut):
+    is_active: bool
+    sort_order: int
+
+
 # ---------- Items (UC-6) ----------
 class ItemCreate(BaseModel):
     title: str = Field(min_length=3, max_length=200)
@@ -213,7 +227,7 @@ class ReportOut(BaseModel):
 
 
 class ReportCreate(BaseModel):
-    target_type: str = Field(pattern="^(item|message|user)$")
+    target_type: ReportTarget
     target_id: int
     reason: str = Field(min_length=10)
 

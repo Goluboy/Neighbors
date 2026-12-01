@@ -9,8 +9,10 @@ from typing import Iterable
 
 from sqlalchemy import func as sa_func
 from sqlalchemy import or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import ConflictError
 from app.domain.enums import BookingStatus, ItemStatus
 from app.domain.ports.repositories import (
     BookingRepository,
@@ -159,6 +161,15 @@ class SqlBookingRepository(BaseSqlRepo, BookingRepository):
 
 class SqlCategoryRepository(BaseSqlRepo, CategoryRepository):
     model = m.Category
+
+    def add(self, values: dict):
+        try:
+            with self.db.begin_nested():
+                return super().add(values)
+        except IntegrityError as exc:
+            if self.get_by_slug(values["slug"]) is None:
+                raise
+            raise ConflictError("Категория с таким slug уже существует") from exc
 
     def list_active(self):
         stmt = (

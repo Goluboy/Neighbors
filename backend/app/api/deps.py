@@ -73,7 +73,7 @@ def get_catalog_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> Catalog
 
 
 def get_category_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> CategoryService:
-    return CategoryService(categories=uow.categories)
+    return CategoryService(uow=uow, categories=uow.categories)
 
 
 def get_booking_service(
@@ -113,11 +113,17 @@ def get_notification_service(
 
 
 def get_admin_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> AdminService:
-    return AdminService(uow=uow, disputes=uow.disputes)
+    return AdminService(uow=uow, disputes=uow.disputes, users=uow.users)
 
 
 def get_report_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReportService:
-    return ReportService(disputes=uow.disputes)
+    return ReportService(
+        uow=uow,
+        disputes=uow.disputes,
+        items=uow.items,
+        messages=uow.messages,
+        users=uow.users,
+    )
 
 
 def get_current_user(

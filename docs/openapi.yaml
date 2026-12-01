@@ -1396,6 +1396,7 @@ paths:
     post:
       tags: [reports]
       summary: Пожаловаться на контент/пользователя
+      description: Цель должна существовать. Ожидающая жалоба не меняет видимость цели.
       requestBody:
         required: true
         content:
@@ -1409,6 +1410,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /reports/me:
     get:
@@ -1682,7 +1685,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Category"
+                $ref: "#/components/schemas/AdminCategory"
+        "409":
+          $ref: "#/components/responses/Conflict"
 
   /admin/categories/{id}:
     patch:
@@ -1986,17 +1991,45 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
+          maxLength: 100
         slug:
           type: string
+          minLength: 1
+          maxLength: 50
         description:
           type: string
+          nullable: true
         icon_url:
           type: string
+          maxLength: 500
+          nullable: true
         is_active:
           type: boolean
         sort_order:
           type: integer
       required: [name, slug]
+
+    AdminCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon_url:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+      required: [id, name, slug, description, icon_url, is_active, sort_order]
 
     DealType:
       type: string

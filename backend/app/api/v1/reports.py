@@ -10,9 +10,13 @@ from app.services.report_service import ReportService
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 
-@router.post("", status_code=202, openapi_extra={"x-implementation-status": "not_implemented"})
-def create_report(data: ReportCreate, user: CurrentUser = Depends(get_current_user)):
-    raise NotImplementedError  # создать Dispute(item|message|user), пометить цель
+@router.post("", response_model=ReportOut, status_code=201)
+def create_report(
+    data: ReportCreate,
+    user: CurrentUser = Depends(get_current_user),
+    service: ReportService = Depends(get_report_service),
+):
+    return service.create_report(user.id, data.target_type, data.target_id, data.reason)
 
 
 @router.get("/me", response_model=list[ReportOut])

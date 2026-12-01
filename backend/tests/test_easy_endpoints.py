@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from app.core.security import create_access_token
-from app.domain.enums import BookingStatus, ItemStatus
+from app.domain.enums import BookingStatus, ItemStatus, UserRole, UserStatus
 from app.persistence.models import Booking, Category, Item, User, Wallet
 
 
@@ -123,3 +123,40 @@ def test_notifications_and_history(client, db_session):
     assert history.json()["bookings"] == []
     assert notifications.status_code == 200
     assert notifications.json() == []
+
+
+def test_moderator_can_unban_user(client, db_session):
+    moderator = User(phone="+79990000841", role=UserRole.moderator)
+    blocked = User(phone="+79990000842", status=UserStatus.blocked)
+    db_session.add_all([moderator, blocked])
+    db_session.commit()
+
+    response = client.post(
+        f"/api/v1/admin/users/{blocked.id}/unban",
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "active"
+    db_session.refresh(blocked)
+    assert blocked.status == UserStatus.active
+
+
+def test_unban_rejects_unknown_user_and_non_moderator(client, db_session):
+    moderator = User(phone="+79990000843", role=UserRole.moderator)
+    user = User(phone="+79990000844")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    missing = client.post(
+        "/api/v1/admin/users/999/unban",
+        headers=_headers(moderator),
+    )
+    forbidden = client.post(
+        f"/api/v1/admin/users/{user.id}/unban",
+        headers=_headers(user),
+    )
+
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+    assert forbidden.status_code == 403

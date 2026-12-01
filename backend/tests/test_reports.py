@@ -1,6 +1,6 @@
 from app.core.security import create_access_token
-from app.domain.enums import DisputeKind, DisputeStatus, UserRole
-from app.persistence.models import Dispute, User
+from app.domain.enums import BookingStatus, DisputeKind, DisputeStatus, ItemStatus, UserRole
+from app.persistence.models import Booking, Category, Dispute, Item, Message, User
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -102,3 +102,123 @@ def test_admin_report_list_rejects_non_moderators(client, db_session):
     response = client.get("/api/v1/admin/reports", headers=_headers(user))
 
     assert response.status_code == 403
+
+
+def test_user_can_create_report_for_existing_user(client, db_session):
+    reporter = User(phone="+79990000931")
+    target = User(phone="+79990000932")
+    db_session.add_all([reporter, target])
+    db_session.commit()
+
+    response = client.post(
+        "/api/v1/reports",
+        headers=_headers(reporter),
+        json={
+            "target_type": "user",
+            "target_id": target.id,
+            "reason": "Нарушение правил сообщества",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    report = response.json()
+    assert report["target_type"] == "user"
+    assert report["target_id"] == target.id
+    assert report["reporter_id"] == reporter.id
+    assert report["reason"] == "Нарушение правил сообщества"
+    assert report["status"] == "pending"
+
+    mine = client.get("/api/v1/reports/me", headers=_headers(reporter))
+    assert mine.status_code == 200
+    assert mine.json() == [report]
+
+
+def test_report_rejects_missing_target(client, db_session):
+    reporter = User(phone="+79990000941")
+    db_session.add(reporter)
+    db_session.commit()
+
+    response = client.post(
+        "/api/v1/reports",
+        headers=_headers(reporter),
+        json={
+            "target_type": "user",
+            "target_id": 999,
+            "reason": "Нарушение правил сообщества",
+        },
+    )
+
+    assert response.status_code == 404, response.text
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+
+    mine = client.get("/api/v1/reports/me", headers=_headers(reporter))
+    assert mine.status_code == 200
+    assert mine.json() == []
+
+
+def test_reporting_item_does_not_hide_it(client, db_session):
+    reporter = User(phone="+79990000942")
+    owner = User(phone="+79990000943")
+    category = Category(name="Ремонт", slug="repair")
+    db_session.add_all([reporter, owner, category])
+    db_session.flush()
+    item = Item(
+        owner_id=owner.id,
+        category_id=category.id,
+        title="Дрель",
+        status=ItemStatus.available,
+    )
+    db_session.add(item)
+    db_session.commit()
+
+    response = client.post(
+        "/api/v1/reports",
+        headers=_headers(reporter),
+        json={
+            "target_type": "item",
+            "target_id": item.id,
+            "reason": "Нарушение правил сообщества",
+        },
+    )
+    visible = client.get(f"/api/v1/items/{item.id}", headers=_headers(reporter))
+
+    assert response.status_code == 201, response.text
+    assert visible.status_code == 200, visible.text
+    assert visible.json()["status"] == "available"
+
+
+def test_user_can_report_existing_message(client, db_session):
+    reporter = User(phone="+79990000944")
+    owner = User(phone="+79990000945")
+    renter = User(phone="+79990000946")
+    category = Category(name="Инструменты", slug="tools")
+    db_session.add_all([reporter, owner, renter, category])
+    db_session.flush()
+    item = Item(
+        owner_id=owner.id,
+        category_id=category.id,
+        title="Лестница",
+        status=ItemStatus.rented,
+    )
+    db_session.add(item)
+    db_session.flush()
+    booking = Booking(item_id=item.id, renter_id=renter.id, status=BookingStatus.rented)
+    db_session.add(booking)
+    db_session.flush()
+    message = Message(booking_id=booking.id, sender_id=owner.id, content="Пишите позже")
+    db_session.add(message)
+    db_session.commit()
+
+    response = client.post(
+        "/api/v1/reports",
+        headers=_headers(reporter),
+        json={
+            "target_type": "message",
+            "target_id": message.id,
+            "reason": "Нарушение правил сообщества",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["target_type"] == "message"
+    assert response.json()["target_id"] == message.id

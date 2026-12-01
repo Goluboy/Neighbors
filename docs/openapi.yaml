@@ -1239,7 +1239,7 @@ paths:
   /wallet/top-up:
     post:
       tags: [wallet]
-      summary: Пополнить баланс (учебная заглушка)
+      summary: Пополнить виртуальный баланс (учебная симуляция, без реальных платежей)
       requestBody:
         required: true
         content:
@@ -1250,7 +1250,7 @@ paths:
                 amount:
                   type: number
                   format: decimal
-                  minimum: 0
+                  exclusiveMinimum: 0
               required: [amount]
       responses:
         "200":

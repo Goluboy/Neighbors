@@ -12,7 +12,7 @@
 | catalog | GET /catalog?category_id&q&radius_km&mode=local\|city&availability&cursor | UC-3 |
 | bookings | POST /bookings (атомарный холд), GET /bookings/me, GET/{id}; approve, reject, cancel, confirm-receipt, refuse-on-inspection, initiate-return, confirm-return, report-issue; POST/GET reviews | UC-3..5 |
 | chat | GET/POST /bookings/{id}/messages, POST .../read, GET /chats/unread-count, WS /ws/bookings/{id}/chat | UC-4 |
-| wallet | GET /wallet, POST /wallet/top-up (заглушка), GET /wallet/transactions | UC-7 |
+| wallet | GET /wallet, POST /wallet/top-up (virtual simulation), GET /wallet/transactions | UC-7 |
 | notifications | GET /notifications, POST /notifications/read, GET/PUT settings | UC-8 |
 | reports | POST /reports, GET /reports/me | UC-10 |
 | admin | GET /admin/disputes[/{id}], POST resolve; GET /admin/reports, POST /admin/reports/{id}/resolve; /admin/users/{id}/ban/unban; GET/POST /admin/categories | UC-9, UC-10 |
@@ -23,6 +23,8 @@ report with `201`. A pending report does not change target visibility; missing t
 `GET /reports/me` returns only the authenticated user's content reports.
 `GET /admin/reports` is moderator-only and filters content reports by optional `status`
 and `target_type`.
+`POST /wallet/top-up` adds a virtual deposit for a positive `amount` and returns the updated
+wallet (`total`, `held`, `available`). It does not process real payments.
 
 `GET /categories` возвращает только активные категории; несуществующий или неактивный slug
 в `GET /categories/{slug}` отвечает `404`.

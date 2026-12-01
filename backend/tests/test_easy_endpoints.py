@@ -106,9 +106,19 @@ def test_wallet_top_up_creates_transaction(client, db_session):
     transactions = client.get("/api/v1/wallet/transactions", headers=_headers(user))
 
     assert response.status_code == 200
-    assert response.json()["total"] == 35.5
+    assert response.json() == {"total": 35.5, "held": 0.0, "available": 35.5}
     assert transactions.status_code == 200
     assert transactions.json()[0]["type"] == "deposit"
+
+
+def test_wallet_top_up_has_wallet_response_contract(client):
+    operation = client.get("/openapi.json").json()["paths"]["/api/v1/wallet/top-up"]["post"]
+
+    assert "x-implementation-status" not in operation
+    assert (
+        operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/WalletOut"
+    )
 
 
 def test_notifications_and_history(client, db_session):

@@ -9,11 +9,11 @@ from app.domain.identity import CurrentUser
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 
-@router.post("", status_code=202)
+@router.post("", status_code=202, openapi_extra={"x-implementation-status": "not_implemented"})
 def create_report(data: ReportCreate, user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError  # создать Dispute(item|message|user), пометить цель
 
 
-@router.get("/me")
+@router.get("/me", openapi_extra={"x-implementation-status": "not_implemented"})
 def my_reports(user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError

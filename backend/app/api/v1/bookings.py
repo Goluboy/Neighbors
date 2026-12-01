@@ -126,12 +126,12 @@ def initiate_return(
 
 
 # --- оценки (UC-5) ---
-@router.post("/{booking_id}/reviews")
+@router.post("/{booking_id}/reviews", openapi_extra={"x-implementation-status": "not_implemented"})
 def leave_review(booking_id: int, user: CurrentUser = Depends(get_current_user)):
     """Оценка 1-5 + отзыв. Не публикуется второй стороне до встречной оценки или истечения срока."""
     raise NotImplementedError
 
 
-@router.get("/{booking_id}/reviews")
+@router.get("/{booking_id}/reviews", openapi_extra={"x-implementation-status": "not_implemented"})
 def booking_reviews(booking_id: int, user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError

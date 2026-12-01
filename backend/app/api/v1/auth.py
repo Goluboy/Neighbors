@@ -9,7 +9,11 @@ from app.services.auth_service import AuthService
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/phone/send-code", status_code=202)
+@router.post(
+    "/phone/send-code",
+    status_code=202,
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def send_code(data: SendCodeRequest, service: AuthService = Depends(get_auth_service)):
     """Запрос SMS-кода. Повторная отправка ограничена таймаутом."""
     service.send_code(data.phone)

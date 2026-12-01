@@ -19,13 +19,16 @@ def list_disputes(
     return service.list_disputes(status)
 
 
-@router.get("/disputes/{dispute_id}")
+@router.get("/disputes/{dispute_id}", openapi_extra={"x-implementation-status": "not_implemented"})
 def dispute_context(dispute_id: int):
     """Контекст: переписка чата, история заказа, карточка вещи, заявленная проблема."""
     raise NotImplementedError
 
 
-@router.post("/disputes/{dispute_id}/resolve")
+@router.post(
+    "/disputes/{dispute_id}/resolve",
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def resolve_dispute(
     dispute_id: int, data: DisputeResolve, mod: CurrentUser = Depends(require_moderator)
 ):
@@ -35,28 +38,34 @@ def resolve_dispute(
 
 
 # --- жалобы на контент (UC-10) ---
-@router.get("/reports")
+@router.get("/reports", openapi_extra={"x-implementation-status": "not_implemented"})
 def list_reports():
     raise NotImplementedError
 
 
-@router.post("/reports/{report_id}/resolve")
+@router.post(
+    "/reports/{report_id}/resolve",
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def resolve_report(report_id: int, action: str, comment: str = ""):
     raise NotImplementedError  # hide_item | delete_message | dismiss | ban
 
 
 # --- пользователи ---
-@router.post("/users/{user_id}/ban")
+@router.post("/users/{user_id}/ban", openapi_extra={"x-implementation-status": "not_implemented"})
 def ban_user(user_id: int, reason: str = ""):
     raise NotImplementedError  # причина видна заблокированному пользователю
 
 
-@router.post("/users/{user_id}/unban")
+@router.post(
+    "/users/{user_id}/unban",
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def unban_user(user_id: int):
     raise NotImplementedError
 
 
 # --- категории (CRUD) ---
-@router.post("/categories")
+@router.post("/categories", openapi_extra={"x-implementation-status": "not_implemented"})
 def create_category(name: str, slug: str):
     raise NotImplementedError

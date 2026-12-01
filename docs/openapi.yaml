@@ -54,10 +54,10 @@ security:
 
 paths:
   # ==================== AUTH ====================
-  /auth/phone/send-code:
+  /auth/email/send-code:
     post:
       tags: [auth]
-      summary: Отправить SMS-код (регистрация / сброс пароля)
+      summary: Отправить email-код (регистрация / сброс пароля)
       security: []
       requestBody:
         required: true
@@ -78,7 +78,7 @@ paths:
   /auth/register:
     post:
       tags: [auth]
-      summary: Регистрация по коду из SMS с заданием пароля
+      summary: Регистрация по коду из email с заданием пароля
       security: []
       requestBody:
         required: true
@@ -101,7 +101,7 @@ paths:
   /auth/login:
     post:
       tags: [auth]
-      summary: Вход по номеру телефона и паролю
+      summary: Вход по email и паролю
       security: []
       requestBody:
         required: true
@@ -153,7 +153,7 @@ paths:
   /auth/password/reset:
     post:
       tags: [auth]
-      summary: Восстановить пароль по коду из SMS
+      summary: Восстановить пароль по коду из email
       security: []
       requestBody:
         required: true
@@ -1780,15 +1780,16 @@ components:
     SendCodeRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         purpose:
           type: string
           description: Для чего запрошен код
           enum: [registration, password_reset]
           default: registration
-      required: [phone]
+      required: [email]
 
     SendCodeResponse:
       type: object
@@ -1801,12 +1802,13 @@ components:
     RegisterRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         code:
           type: string
-          description: Код из SMS
+          description: Код из email
         password:
           type: string
           format: password
@@ -1815,33 +1817,35 @@ components:
         name:
           type: string
           description: Отображаемое имя (необязательно при регистрации)
-      required: [phone, code, password]
+      required: [email, code, password]
 
     LoginRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         password:
           type: string
           format: password
-      required: [phone, password]
+      required: [email, password]
 
     PasswordResetRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
+          format: email
         code:
           type: string
-          description: Код из SMS с purpose=password_reset
+          description: Код из email с purpose=password_reset
         new_password:
           type: string
           format: password
           minLength: 8
           maxLength: 128
-      required: [phone, code, new_password]
+      required: [email, code, new_password]
 
     PasswordChangeRequest:
       type: object
@@ -1889,8 +1893,12 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+        email:
+          type: string
+          format: email
         phone:
           type: string
+          nullable: true
         name:
           type: string
         avatar_url:
@@ -2683,8 +2691,12 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+        email:
+          type: string
+          format: email
         phone:
           type: string
+          nullable: true
         name:
           type: string
         avatar_url:

@@ -6,9 +6,9 @@
 | API | Python 3.12 + FastAPI | автогенерация OpenAPI, WebSocket из коробки |
 | БД | PostgreSQL 16 + PostGIS | гео-выдача «шаговой доступности» (ST_DWithin) |
 | ORM | SQLAlchemy 2.0 + Alembic | typed models, миграции |
-| Кэш/коды/RT | Redis | SMS-коды с TTL, rate-limit, pub/sub для WS-чата |
+| Кэш/коды/RT | Redis | Email-коды с TTL, rate-limit, pub/sub для WS-чата |
 | Файлы | S3-совместимый (SeaweedFS локально) | фото вещей; загрузка через бэкенд (валидация/сжатие) |
-| Auth | JWT access(15м)+refresh(30д) | верификация только по телефону (решение N-1) |
+| Auth | JWT access(15м)+refresh(30д) | email — идентификатор регистрации, входа и восстановления пароля |
 | Frontend | Vite + React + TypeScript (разрабатывается отдельно, вне этого репозитория) | адаптивный веб (решение N-4: не приложение); здесь — только бэкенд |
 
 ## Ключевые доменные инварианты
@@ -33,7 +33,7 @@ pending ──approve──> approved ──confirm-receipt──> rented ──
 ```
 
 ## Что осталось реализовать (порядок)
-1. UC-1 auth: Redis-коды, upsert user+wallet, токены.
+1. UC-1 auth: email-коды в Redis, upsert user+wallet, токены.
 2. UC-2/7: location, профиль, history.
 3. UC-6: items CRUD + загрузка фото в SeaweedFS.
 4. UC-3: catalog с PostGIS-радиусом + курсорная пагинация.

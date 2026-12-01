@@ -3,9 +3,12 @@
 Базовый URL: `/api/v1`. Auth: `Authorization: Bearer <access_token>`.
 Ошибки: `{ "error": { "code": "...", "message": "..." } }`.
 
+Auth-контракт описывает регистрацию, вход и восстановление пароля по email. Текущая реализация
+backend пока использует телефонные маршруты; требуется отдельное внедрение.
+
 | Группа | Эндпоинты | UC |
 |---|---|---|
-| auth | POST /auth/phone/send-code, /auth/phone/verify, /auth/refresh, /auth/logout | UC-1 |
+| auth | POST /auth/email/send-code, /auth/register, /auth/login, /auth/password/reset, /auth/password/change, /auth/refresh, /auth/logout | UC-1 |
 | users | GET/PATCH /users/me, PUT /users/me/location, GET /users/me/history, GET /users/{id}/public | UC-2, UC-7 |
 | categories | GET /categories, GET /categories/{slug} | — |
 | items | POST /items, GET /items/{id}, /items/me, PATCH, DELETE, POST hide/show, POST/DELETE photos | UC-6 |

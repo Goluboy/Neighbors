@@ -13,7 +13,8 @@ erDiagram
 
     USER {
         id uuid PK
-        phone string UK "Логин; уникален, подтверждается кодом при регистрации"
+        email string UK "Логин; уникален, подтверждается кодом при регистрации"
+        phone string "Необязательный контакт, не используется для авторизации"
         name string "Отображаемое имя"
         avatar_url string
         bio text
@@ -22,8 +23,8 @@ erDiagram
         address_text string "Текстовый адрес"
         role enum "user, moderator"
         status enum "active, blocked"
-        phone_verified_at timestamp "Когда номер подтверждён кодом (UC-1)"
-        password_hash string "Хэш пароля; вход по телефону и паролю"
+        email_verified_at timestamp "Когда email подтверждён кодом (UC-1)"
+        password_hash string "Хэш пароля; вход по email и паролю"
         password_updated_at timestamp "Когда пароль последний раз менялся"
         failed_login_attempts int "Счётчик подряд неудачных входов (сброс при успехе)"
         locked_until timestamp "Nullable; временная блокировка входа после N попыток"
@@ -41,9 +42,9 @@ erDiagram
         updated_at timestamp
     }
 
-    PHONE_VERIFICATION {
+    EMAIL_VERIFICATION {
         id uuid PK
-        phone string "Номер, на который отправлен SMS-код (не FK: аккаунта может ещё не быть)"
+        email string "Адрес, на который отправлен код (не FK: аккаунта может ещё не быть)"
         purpose enum "registration, password_reset — для чего выдан код"
         code_hash string "Хэш OTP; открытый код не хранится"
         attempts int "Счётчик неверных вводов"

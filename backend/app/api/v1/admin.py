@@ -8,7 +8,13 @@ from app.api.deps import (
     get_report_service,
     require_moderator,
 )
-from app.api.schemas import AdminCategoryOut, CategoryCreate, DisputeResolve, ReportOut
+from app.api.schemas import (
+    AdminCategoryOut,
+    CategoryCreate,
+    DisputeContextOut,
+    DisputeResolve,
+    ReportOut,
+)
 from app.domain.enums import DisputeStatus, ReportTarget
 from app.domain.identity import CurrentUser
 from app.services.admin_service import AdminService
@@ -27,10 +33,33 @@ def list_disputes(
     return service.list_disputes(status)
 
 
-@router.get("/disputes/{dispute_id}", openapi_extra={"x-implementation-status": "not_implemented"})
-def dispute_context(dispute_id: int):
+@router.get("/disputes/{dispute_id}", response_model=DisputeContextOut)
+def dispute_context(dispute_id: int, service: AdminService = Depends(get_admin_service)):
     """Контекст: переписка чата, история заказа, карточка вещи, заявленная проблема."""
-    raise NotImplementedError
+    dispute, booking, messages = service.get_dispute_context(dispute_id)
+    return {
+        "id": dispute.id,
+        "booking_id": dispute.booking_id,
+        "status": dispute.status,
+        "reason": dispute.reason,
+        "resolution": dispute.resolution,
+        "created_at": dispute.created_at,
+        "booking": {
+            "id": booking.id,
+            "item_id": booking.item_id,
+            "renter_id": booking.renter_id,
+            "owner_id": booking.item.owner_id,
+            "status": booking.status.value,
+            "deposit_held_amount": booking.deposit_held_amount,
+            "start_date": booking.start_date,
+            "end_date": booking.end_date,
+            "created_at": booking.created_at,
+            "item": booking.item,
+            "renter": booking.renter,
+            "owner": booking.item.owner,
+        },
+        "chat_messages": messages,
+    }
 
 
 @router.post(

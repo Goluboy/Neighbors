@@ -232,6 +232,54 @@ class ReportCreate(BaseModel):
     reason: str = Field(min_length=10)
 
 
+class DisputePhotoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    url: str
+    is_main: bool
+
+
+class DisputeItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: str | None
+    category: CategoryOut
+    deposit_amount: Decimal
+    format: str
+    status: str
+    owner: UserPublic
+    photos: list[DisputePhotoOut]
+
+
+class DisputeBookingOut(BaseModel):
+    id: int
+    item_id: int
+    renter_id: int
+    owner_id: int
+    status: str
+    deposit_held_amount: Decimal
+    start_date: datetime | None
+    end_date: datetime | None
+    created_at: datetime
+    item: DisputeItemOut
+    renter: UserPublic
+    owner: UserPublic
+
+
+class DisputeContextOut(BaseModel):
+    id: int
+    booking_id: int
+    status: DisputeStatus
+    reason: str
+    resolution: str | None
+    created_at: datetime
+    booking: DisputeBookingOut
+    chat_messages: list[MessageOut]
+
+
 class DisputeResolve(BaseModel):
     action: str = Field(pattern="^(refund|charge|dismiss)$")
     comment: str

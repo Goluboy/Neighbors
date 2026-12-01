@@ -293,6 +293,20 @@ class SqlDisputeRepository(BaseSqlRepo, DisputeRepository):
         stmt = select(m.Dispute).where(m.Dispute.status == status).order_by(m.Dispute.created_at)
         return list(self.db.scalars(stmt))
 
+    def get_context(self, dispute_id: int):
+        dispute = self.get(dispute_id)
+        if dispute is None or dispute.kind != "booking" or dispute.booking_id is None:
+            return None
+        booking = self.db.get(m.Booking, dispute.booking_id)
+        if booking is None:
+            return None
+        messages = self.db.scalars(
+            select(m.Message)
+            .where(m.Message.booking_id == booking.id)
+            .order_by(m.Message.created_at, m.Message.id)
+        ).all()
+        return dispute, booking, messages
+
     def list_content(
         self,
         *,

@@ -13,6 +13,12 @@ class AdminService:
     def list_disputes(self, status: str):
         return self.disputes.list_by_status(status)
 
+    def get_dispute_context(self, dispute_id: int):
+        context = self.disputes.get_context(dispute_id)
+        if context is None:
+            raise NotFoundError("Спор не найден")
+        return context
+
     def ban_user(self, user_id: int, moderator_id: int, reason: str):
         user = self.users.get(user_id)
         if user is None:

@@ -134,6 +134,9 @@ class DisputeRepository(Repository, ABC):
     def list_by_status(self, status: str) -> Iterable: ...
 
     @abstractmethod
+    def get_context(self, dispute_id: int) -> tuple[Any, Any, list[Any]] | None: ...
+
+    @abstractmethod
     def list_content(
         self,
         *,

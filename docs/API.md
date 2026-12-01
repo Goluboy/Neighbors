@@ -23,6 +23,9 @@ report with `201`. A pending report does not change target visibility; missing t
 `GET /reports/me` returns only the authenticated user's content reports.
 `GET /admin/reports` is moderator-only and filters content reports by optional `status`
 and `target_type`.
+`GET /admin/disputes/{id}` is moderator-only and returns booking dispute details, booking
+participants, item and photos, plus chat messages ordered oldest first. Missing disputes and
+content reports return `404`. The response omits phone numbers and private addresses.
 `POST /wallet/top-up` adds a virtual deposit for a positive `amount` and returns the updated
 wallet (`total`, `held`, `available`). It does not process real payments.
 

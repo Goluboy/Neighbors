@@ -1,6 +1,6 @@
 from app.core.security import create_access_token
 from app.domain.enums import BookingStatus, DisputeKind, DisputeStatus, ItemStatus, UserRole
-from app.persistence.models import Booking, Category, Dispute, Item, Message, User
+from app.persistence.models import Booking, Category, Dispute, Item, ItemPhoto, Message, User
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -102,6 +102,93 @@ def test_admin_report_list_rejects_non_moderators(client, db_session):
     response = client.get("/api/v1/admin/reports", headers=_headers(user))
 
     assert response.status_code == 403
+
+
+def test_moderator_can_read_booking_dispute_context(client, db_session):
+    moderator = User(phone="+79990000925", role=UserRole.moderator)
+    owner = User(phone="+79990000926", name="Owner", address_text="Private address")
+    renter = User(phone="+79990000927", name="Renter")
+    category = Category(name="Инструменты", slug="tools")
+    db_session.add_all([moderator, owner, renter, category])
+    db_session.flush()
+    item = Item(
+        owner_id=owner.id,
+        category_id=category.id,
+        title="Дрель",
+        description="Ударная дрель",
+        status=ItemStatus.rented,
+    )
+    db_session.add(item)
+    db_session.flush()
+    db_session.add(ItemPhoto(item_id=item.id, url="https://files.test/drill.jpg", is_main=True))
+    booking = Booking(item_id=item.id, renter_id=renter.id, status=BookingStatus.disputed)
+    db_session.add(booking)
+    db_session.flush()
+    dispute = Dispute(
+        kind=DisputeKind.booking.value,
+        booking_id=booking.id,
+        reporter_id=owner.id,
+        reason="Повреждён корпус",
+    )
+    db_session.add_all(
+        [
+            Message(booking_id=booking.id, sender_id=owner.id, content="Вещь повреждена"),
+            Message(booking_id=booking.id, sender_id=renter.id, content="Готов обсудить"),
+            dispute,
+        ]
+    )
+    db_session.commit()
+
+    response = client.get(
+        f"/api/v1/admin/disputes/{dispute.id}",
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["reason"] == "Повреждён корпус"
+    assert body["booking"]["id"] == booking.id
+    assert body["booking"]["item"]["title"] == "Дрель"
+    assert body["booking"]["item"]["photos"][0]["url"] == "https://files.test/drill.jpg"
+    assert body["booking"]["item"]["photos"][0]["is_main"] is True
+    assert body["booking"]["renter"]["id"] == renter.id
+    assert body["booking"]["owner"]["id"] == owner.id
+    assert [message["content"] for message in body["chat_messages"]] == [
+        "Вещь повреждена",
+        "Готов обсудить",
+    ]
+    assert owner.phone not in str(body)
+    assert owner.address_text not in str(body)
+
+
+def test_dispute_context_is_moderator_only_and_hides_content_reports(client, db_session):
+    moderator = User(phone="+79990000928", role=UserRole.moderator)
+    reporter = User(phone="+79990000929")
+    db_session.add_all([moderator, reporter])
+    db_session.flush()
+    report = Dispute(
+        kind=DisputeKind.content.value,
+        reporter_id=reporter.id,
+        reported_user_id=moderator.id,
+        reason="Нарушение правил сообщества",
+    )
+    db_session.add(report)
+    db_session.commit()
+
+    denied = client.get(
+        f"/api/v1/admin/disputes/{report.id}",
+        headers=_headers(reporter),
+    )
+    missing = client.get("/api/v1/admin/disputes/999", headers=_headers(moderator))
+    content_report = client.get(
+        f"/api/v1/admin/disputes/{report.id}",
+        headers=_headers(moderator),
+    )
+
+    assert denied.status_code == 403
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+    assert content_report.status_code == 404
 
 
 def test_user_can_create_report_for_existing_user(client, db_session):

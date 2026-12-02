@@ -7,10 +7,11 @@ from sqlalchemy import select
 from app.core.security import create_access_token
 from app.domain.enums import ItemStatus
 from app.persistence.models import Booking, Category, Item, User, Wallet, WalletTransaction
+from tests.factories import make_user
 
 
 def _make_user(db, phone: str, balance: str | None = None) -> User:
-    user = User(phone=phone)
+    user = make_user(phone=phone)
     db.add(user)
     db.flush()
     if balance is not None:

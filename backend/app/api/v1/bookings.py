@@ -7,10 +7,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_booking_service, get_current_user
-from app.api.schemas import BookingCreate, BookingOut
+from app.api.deps import get_booking_service, get_current_user, get_review_service
+from app.api.schemas import BookingCreate, BookingOut, ReviewCreate, ReviewOut
 from app.domain.identity import CurrentUser
 from app.services.booking_service import BookingService
+from app.services.review_service import ReviewService
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
@@ -126,12 +127,21 @@ def initiate_return(
 
 
 # --- оценки (UC-5) ---
-@router.post("/{booking_id}/reviews")
-def leave_review(booking_id: int, user: CurrentUser = Depends(get_current_user)):
+@router.post("/{booking_id}/reviews", response_model=ReviewOut, status_code=201)
+def leave_review(
+    booking_id: int,
+    data: ReviewCreate,
+    user: CurrentUser = Depends(get_current_user),
+    service: ReviewService = Depends(get_review_service),
+):
     """Оценка 1-5 + отзыв. Не публикуется второй стороне до встречной оценки или истечения срока."""
-    raise NotImplementedError
+    return service.create_review(booking_id, user.id, data.rating, data.comment)
 
 
-@router.get("/{booking_id}/reviews")
-def booking_reviews(booking_id: int, user: CurrentUser = Depends(get_current_user)):
-    raise NotImplementedError
+@router.get("/{booking_id}/reviews", response_model=list[ReviewOut])
+def booking_reviews(
+    booking_id: int,
+    user: CurrentUser = Depends(get_current_user),
+    service: ReviewService = Depends(get_review_service),
+):
+    return service.list_reviews(booking_id, user.id)

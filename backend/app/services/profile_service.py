@@ -6,6 +6,7 @@
 
 from app.core.exceptions import NotFoundError
 from app.domain.ports.repositories import ReviewRepository, UserRepository, WalletRepository
+from app.domain.review_policy import review_visibility_cutoff
 
 
 class ProfileService:
@@ -63,6 +64,7 @@ class ProfileService:
     def public_profile(self, user_id: int) -> dict:
         """Публичная карточка: имя, аватар, рейтинг. Телефон и адрес НЕ раскрываются."""
         user = self.get_profile(user_id)
+        self._publish_expired_reviews(user_id)
         rating, cnt = self.reviews.rating_summary(user_id)
         return {
             "id": user.id,
@@ -74,10 +76,12 @@ class ProfileService:
 
     def profile_with_wallet(self, user_id: int) -> dict:
         user = self.get_profile(user_id)
+        self._publish_expired_reviews(user_id)
         wallet = self.wallets.get_by_user(user_id)
         rating, cnt = self.reviews.rating_summary(user_id)
         return {
             "id": user.id,
+            "email": user.email,
             "phone": user.phone,
             "name": user.name,
             "bio": user.bio,
@@ -91,3 +95,7 @@ class ProfileService:
             "wallet_total": wallet.total_balance if wallet else 0,
             "wallet_held": wallet.held_balance if wallet else 0,
         }
+
+    def _publish_expired_reviews(self, user_id: int) -> None:
+        if self.reviews.publish_expired(review_visibility_cutoff(), reviewee_id=user_id):
+            self.uow.commit()

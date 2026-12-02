@@ -3,8 +3,9 @@
 from sqlalchemy import select
 
 from app.core.security import create_access_token
-from app.domain.enums import BookingStatus, ItemStatus
+from app.domain.enums import BookingStatus, ItemStatus, UserRole, UserStatus
 from app.persistence.models import Booking, Category, Item, User, Wallet
+from tests.factories import make_user
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -21,8 +22,8 @@ def _category(db) -> Category:
 
 
 def test_booking_list_and_details_respect_participants(client, db_session):
-    owner = User(phone="+79990000801")
-    renter = User(phone="+79990000802")
+    owner = make_user(phone="+79990000801")
+    renter = make_user(phone="+79990000802")
     db_session.add_all([owner, renter])
     db_session.flush()
     db_session.add(Wallet(user_id=renter.id, total_balance=100, held_balance=0))
@@ -56,8 +57,8 @@ def test_booking_list_and_details_respect_participants(client, db_session):
 
 
 def test_chat_and_unread_count(client, db_session):
-    owner = User(phone="+79990000811")
-    renter = User(phone="+79990000812")
+    owner = make_user(phone="+79990000811")
+    renter = make_user(phone="+79990000812")
     db_session.add_all([owner, renter])
     db_session.flush()
     category = _category(db_session)
@@ -92,7 +93,7 @@ def test_chat_and_unread_count(client, db_session):
 
 
 def test_wallet_top_up_creates_transaction(client, db_session):
-    user = User(phone="+79990000821")
+    user = make_user(phone="+79990000821")
     db_session.add(user)
     db_session.flush()
     db_session.add(Wallet(user_id=user.id, total_balance=10, held_balance=0))
@@ -106,13 +107,23 @@ def test_wallet_top_up_creates_transaction(client, db_session):
     transactions = client.get("/api/v1/wallet/transactions", headers=_headers(user))
 
     assert response.status_code == 200
-    assert response.json()["total"] == 35.5
+    assert response.json() == {"total": 35.5, "held": 0.0, "available": 35.5}
     assert transactions.status_code == 200
     assert transactions.json()[0]["type"] == "deposit"
 
 
+def test_wallet_top_up_has_wallet_response_contract(client):
+    operation = client.get("/openapi.json").json()["paths"]["/api/v1/wallet/top-up"]["post"]
+
+    assert "x-implementation-status" not in operation
+    assert (
+        operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/WalletOut"
+    )
+
+
 def test_notifications_and_history(client, db_session):
-    user = User(phone="+79990000831")
+    user = make_user(phone="+79990000831")
     db_session.add(user)
     db_session.commit()
 
@@ -123,3 +134,141 @@ def test_notifications_and_history(client, db_session):
     assert history.json()["bookings"] == []
     assert notifications.status_code == 200
     assert notifications.json() == []
+
+
+def test_moderator_can_unban_user(client, db_session):
+    moderator = make_user(phone="+79990000841", role=UserRole.moderator)
+    blocked = make_user(phone="+79990000842", status=UserStatus.blocked)
+    db_session.add_all([moderator, blocked])
+    db_session.commit()
+
+    response = client.post(
+        f"/api/v1/admin/users/{blocked.id}/unban",
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "active"
+    db_session.refresh(blocked)
+    assert blocked.status == UserStatus.active
+
+
+def test_moderator_can_ban_user_and_user_sees_reason(client, db_session):
+    moderator = make_user(phone="+79990000845", role=UserRole.moderator)
+    user = make_user(phone="+79990000846")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    response = client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        params={"reason": "Repeated harassment"},
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"id": user.id, "status": "blocked"}
+
+    blocked = client.get("/api/v1/users/me", headers=_headers(user))
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"] == "Account is blocked: Repeated harassment"
+
+
+def test_moderator_cannot_ban_self_or_another_moderator(client, db_session):
+    moderator = make_user(phone="+79990000847", role=UserRole.moderator)
+    other_moderator = make_user(phone="+79990000848", role=UserRole.moderator)
+    db_session.add_all([moderator, other_moderator])
+    db_session.commit()
+
+    self_ban = client.post(
+        f"/api/v1/admin/users/{moderator.id}/ban",
+        headers=_headers(moderator),
+    )
+    other_ban = client.post(
+        f"/api/v1/admin/users/{other_moderator.id}/ban",
+        headers=_headers(moderator),
+    )
+
+    assert self_ban.status_code == 403
+    assert self_ban.json()["error"]["code"] == "PERMISSION_DENIED"
+    assert other_ban.status_code == 403
+    assert other_ban.json()["error"]["code"] == "PERMISSION_DENIED"
+
+
+def test_ban_returns_404_for_unknown_user_and_requires_moderator(client, db_session):
+    moderator = make_user(phone="+79990000849", role=UserRole.moderator)
+    user = make_user(phone="+79990000850")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    missing = client.post(
+        "/api/v1/admin/users/999/ban",
+        headers=_headers(moderator),
+    )
+    forbidden = client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        headers=_headers(user),
+    )
+
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+    assert forbidden.status_code == 403
+
+
+def test_repeated_ban_replaces_reason(client, db_session):
+    moderator = make_user(phone="+79990000851", role=UserRole.moderator)
+    user = make_user(phone="+79990000852")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    for reason in ("First reason", "Updated reason"):
+        response = client.post(
+            f"/api/v1/admin/users/{user.id}/ban",
+            params={"reason": reason},
+            headers=_headers(moderator),
+        )
+        assert response.status_code == 200
+
+    blocked = client.get("/api/v1/users/me", headers=_headers(user))
+    assert blocked.status_code == 403
+    assert blocked.json()["detail"] == "Account is blocked: Updated reason"
+
+
+def test_unban_clears_stored_reason(client, db_session):
+    moderator = make_user(phone="+79990000853", role=UserRole.moderator)
+    user = make_user(phone="+79990000854")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+    client.post(
+        f"/api/v1/admin/users/{user.id}/ban",
+        params={"reason": "Repeated harassment"},
+        headers=_headers(moderator),
+    )
+
+    response = client.post(
+        f"/api/v1/admin/users/{user.id}/unban",
+        headers=_headers(moderator),
+    )
+
+    assert response.status_code == 200
+    db_session.refresh(user)
+    assert user.ban_reason is None
+
+
+def test_unban_rejects_unknown_user_and_non_moderator(client, db_session):
+    moderator = make_user(phone="+79990000843", role=UserRole.moderator)
+    user = make_user(phone="+79990000844")
+    db_session.add_all([moderator, user])
+    db_session.commit()
+
+    missing = client.post(
+        "/api/v1/admin/users/999/unban",
+        headers=_headers(moderator),
+    )
+    forbidden = client.post(
+        f"/api/v1/admin/users/{user.id}/unban",
+        headers=_headers(user),
+    )
+
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "NOT_FOUND"
+    assert forbidden.status_code == 403

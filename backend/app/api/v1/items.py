@@ -85,12 +85,16 @@ def delete_item(
     service.delete(item_id, user.id)
 
 
-@router.post("/{item_id}/photos")
+@router.post("/{item_id}/photos", openapi_extra={"x-implementation-status": "not_implemented"})
 def upload_photo(item_id: int, user: CurrentUser = Depends(get_current_user)):
     """multipart-загрузка через бэкенд -> S3-совместимое хранилище (SeaweedFS): валидация размера/типа, сжатие."""
     raise NotImplementedError
 
 
-@router.delete("/{item_id}/photos/{photo_id}", status_code=204)
+@router.delete(
+    "/{item_id}/photos/{photo_id}",
+    status_code=204,
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def delete_photo(item_id: int, photo_id: int, user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError

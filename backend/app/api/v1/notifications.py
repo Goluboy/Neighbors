@@ -31,11 +31,11 @@ def mark_read(
     service.mark_read(user.id, ids, all_)
 
 
-@router.get("/settings")
+@router.get("/settings", openapi_extra={"x-implementation-status": "not_implemented"})
 def get_settings_endpoint(user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError
 
 
-@router.put("/settings")
+@router.put("/settings", openapi_extra={"x-implementation-status": "not_implemented"})
 def update_settings(user: CurrentUser = Depends(get_current_user)):
     raise NotImplementedError  # настройки применяются к новым событиям

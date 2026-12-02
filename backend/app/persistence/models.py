@@ -43,9 +43,15 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    phone: Mapped[str] = mapped_column(
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    email_verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    password_updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    phone: Mapped[str | None] = mapped_column(
         String(20), unique=True, index=True
-    )  # только для верификации
+    )  # контакт, не вход
     name: Mapped[str | None] = mapped_column(String(100))
     avatar_url: Mapped[str | None] = mapped_column(String(500))
     bio: Mapped[str | None] = mapped_column(Text)
@@ -56,6 +62,7 @@ class User(Base):
     address_text: Mapped[str | None] = mapped_column(String(300))
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.user)
     status: Mapped[UserStatus] = mapped_column(Enum(UserStatus), default=UserStatus.active)
+    ban_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -64,6 +71,17 @@ class User(Base):
     wallet: Mapped["Wallet"] = relationship(back_populates="user", uselist=False)
     items: Mapped[list["Item"]] = relationship(back_populates="owner")
     bookings: Mapped[list["Booking"]] = relationship(back_populates="renter")
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Wallet(Base):
@@ -200,6 +218,22 @@ class Dispute(Base):
     moderator_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def target_type(self) -> str:
+        if self.item_id is not None:
+            return "item"
+        if self.message_id is not None:
+            return "message"
+        return "user"
+
+    @property
+    def target_id(self) -> int | None:
+        if self.item_id is not None:
+            return self.item_id
+        if self.message_id is not None:
+            return self.message_id
+        return self.reported_user_id
 
 
 class Notification(Base):

@@ -2,18 +2,45 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from app.domain.enums import DisputeStatus, ReportTarget
 
 
 # ---------- Auth (UC-1) ----------
-class SendCodeRequest(BaseModel):
-    phone: str = Field(pattern=r"^\+?[78][-\( ]?\d{3}[-\) ]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$")
+class SendEmailCodeRequest(BaseModel):
+    email: EmailStr
+    purpose: Literal["registration", "password_reset"] = "registration"
 
 
-class VerifyCodeRequest(BaseModel):
-    phone: str
+class RegisterRequest(BaseModel):
+    email: EmailStr
     code: str
+    password: str = Field(min_length=8, max_length=128)
+    name: str | None = None
+
+
+class SendCodeResponse(BaseModel):
+    code_ttl_seconds: int
+    retry_after_seconds: int
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+    code: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class TokenResponse(BaseModel):
@@ -43,7 +70,8 @@ class UserProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    phone: str
+    email: EmailStr
+    phone: str | None = None
     name: str | None = None
     bio: str | None = None
     latitude: Decimal | None = None
@@ -76,6 +104,20 @@ class CategoryOut(BaseModel):
     slug: str
     description: str | None = None
     icon_url: str | None = None
+
+
+class CategoryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    slug: str = Field(min_length=1, max_length=50)
+    description: str | None = None
+    icon_url: str | None = Field(default=None, max_length=500)
+    is_active: bool = True
+    sort_order: int = 0
+
+
+class AdminCategoryOut(CategoryOut):
+    is_active: bool
+    sort_order: int
 
 
 # ---------- Items (UC-6) ----------
@@ -148,7 +190,7 @@ class MessageOut(BaseModel):
 # ---------- Reviews (UC-5) ----------
 class ReviewCreate(BaseModel):
     rating: int = Field(ge=1, le=5)
-    comment: str | None = None
+    comment: str | None = Field(default=None, max_length=500)
 
 
 class ReviewOut(BaseModel):
@@ -197,10 +239,71 @@ class NotificationOut(BaseModel):
 
 
 # ---------- Reports / Disputes (UC-9, UC-10) ----------
+class ReportOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    target_type: ReportTarget
+    target_id: int
+    reporter_id: int
+    reason: str
+    status: DisputeStatus
+    resolution: str | None
+    created_at: datetime
+
+
 class ReportCreate(BaseModel):
-    target_type: str = Field(pattern="^(item|message|user)$")
+    target_type: ReportTarget
     target_id: int
     reason: str = Field(min_length=10)
+
+
+class DisputePhotoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    url: str
+    is_main: bool
+
+
+class DisputeItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: str | None
+    category: CategoryOut
+    deposit_amount: Decimal
+    format: str
+    status: str
+    owner: UserPublic
+    photos: list[DisputePhotoOut]
+
+
+class DisputeBookingOut(BaseModel):
+    id: int
+    item_id: int
+    renter_id: int
+    owner_id: int
+    status: str
+    deposit_held_amount: Decimal
+    start_date: datetime | None
+    end_date: datetime | None
+    created_at: datetime
+    item: DisputeItemOut
+    renter: UserPublic
+    owner: UserPublic
+
+
+class DisputeContextOut(BaseModel):
+    id: int
+    booking_id: int
+    status: DisputeStatus
+    reason: str
+    resolution: str | None
+    created_at: datetime
+    booking: DisputeBookingOut
+    chat_messages: list[MessageOut]
 
 
 class DisputeResolve(BaseModel):

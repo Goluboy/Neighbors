@@ -18,7 +18,7 @@ def get_wallet(
     return service.get_wallet(user.id)
 
 
-@router.post("/top-up")
+@router.post("/top-up", responses={200: {"model": WalletOut}})
 def top_up(
     data: TopUpRequest,
     user: CurrentUser = Depends(get_current_user),

@@ -2,10 +2,24 @@
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_admin_service, require_moderator
-from app.api.schemas import DisputeResolve
+from app.api.deps import (
+    get_admin_service,
+    get_category_service,
+    get_report_service,
+    require_moderator,
+)
+from app.api.schemas import (
+    AdminCategoryOut,
+    CategoryCreate,
+    DisputeContextOut,
+    DisputeResolve,
+    ReportOut,
+)
+from app.domain.enums import DisputeStatus, ReportTarget
 from app.domain.identity import CurrentUser
 from app.services.admin_service import AdminService
+from app.services.category_service import CategoryService
+from app.services.report_service import ReportService
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_moderator)])
 
@@ -19,13 +33,39 @@ def list_disputes(
     return service.list_disputes(status)
 
 
-@router.get("/disputes/{dispute_id}")
-def dispute_context(dispute_id: int):
+@router.get("/disputes/{dispute_id}", response_model=DisputeContextOut)
+def dispute_context(dispute_id: int, service: AdminService = Depends(get_admin_service)):
     """Контекст: переписка чата, история заказа, карточка вещи, заявленная проблема."""
-    raise NotImplementedError
+    dispute, booking, messages = service.get_dispute_context(dispute_id)
+    return {
+        "id": dispute.id,
+        "booking_id": dispute.booking_id,
+        "status": dispute.status,
+        "reason": dispute.reason,
+        "resolution": dispute.resolution,
+        "created_at": dispute.created_at,
+        "booking": {
+            "id": booking.id,
+            "item_id": booking.item_id,
+            "renter_id": booking.renter_id,
+            "owner_id": booking.item.owner_id,
+            "status": booking.status.value,
+            "deposit_held_amount": booking.deposit_held_amount,
+            "start_date": booking.start_date,
+            "end_date": booking.end_date,
+            "created_at": booking.created_at,
+            "item": booking.item,
+            "renter": booking.renter,
+            "owner": booking.item.owner,
+        },
+        "chat_messages": messages,
+    }
 
 
-@router.post("/disputes/{dispute_id}/resolve")
+@router.post(
+    "/disputes/{dispute_id}/resolve",
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def resolve_dispute(
     dispute_id: int, data: DisputeResolve, mod: CurrentUser = Depends(require_moderator)
 ):
@@ -35,28 +75,48 @@ def resolve_dispute(
 
 
 # --- жалобы на контент (UC-10) ---
-@router.get("/reports")
-def list_reports():
-    raise NotImplementedError
+@router.get("/reports", response_model=list[ReportOut])
+def list_reports(
+    status: DisputeStatus | None = None,
+    target_type: ReportTarget | None = None,
+    service: ReportService = Depends(get_report_service),
+):
+    return service.list_for_moderation(status, target_type)
 
 
-@router.post("/reports/{report_id}/resolve")
+@router.post(
+    "/reports/{report_id}/resolve",
+    openapi_extra={"x-implementation-status": "not_implemented"},
+)
 def resolve_report(report_id: int, action: str, comment: str = ""):
     raise NotImplementedError  # hide_item | delete_message | dismiss | ban
 
 
 # --- пользователи ---
 @router.post("/users/{user_id}/ban")
-def ban_user(user_id: int, reason: str = ""):
-    raise NotImplementedError  # причина видна заблокированному пользователю
+def ban_user(
+    user_id: int,
+    reason: str = "",
+    mod: CurrentUser = Depends(require_moderator),
+    service: AdminService = Depends(get_admin_service),
+):
+    user = service.ban_user(user_id, mod.id, reason)
+    return {"id": user.id, "status": user.status.value}
 
 
 @router.post("/users/{user_id}/unban")
-def unban_user(user_id: int):
-    raise NotImplementedError
+def unban_user(
+    user_id: int,
+    service: AdminService = Depends(get_admin_service),
+):
+    user = service.unban_user(user_id)
+    return {"id": user.id, "status": user.status.value}
 
 
 # --- категории (CRUD) ---
-@router.post("/categories")
-def create_category(name: str, slug: str):
-    raise NotImplementedError
+@router.post("/categories", response_model=AdminCategoryOut, status_code=201)
+def create_category(
+    data: CategoryCreate,
+    service: CategoryService = Depends(get_category_service),
+):
+    return service.create_category(data.model_dump())

@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.composition.container import (
     get_code_factory,
     get_code_storage,
+    get_email_sender,
     get_event_bus,
-    get_sms_sender,
 )
 from app.core.database import get_db
 from app.core.security import decode_token
@@ -26,6 +26,8 @@ from app.services.chat_service import ChatService
 from app.services.item_service import ItemService
 from app.services.notification_service import NotificationService
 from app.services.profile_service import ProfileService
+from app.services.report_service import ReportService
+from app.services.review_service import ReviewService
 from app.services.wallet_service import WalletService
 
 security = HTTPBearer()
@@ -42,12 +44,18 @@ def get_uow(db: Session = Depends(get_db)) -> Iterator[SqlAlchemyUnitOfWork]:
 
 def get_auth_service(
     uow: SqlAlchemyUnitOfWork = Depends(get_uow),
-    sms=Depends(get_sms_sender),
+    email=Depends(get_email_sender),
     codes=Depends(get_code_storage),
     new_code=Depends(get_code_factory),
 ) -> AuthService:
     return AuthService(
-        uow=uow, users=uow.users, wallets=uow.wallets, sms=sms, codes=codes, new_code=new_code
+        uow=uow,
+        users=uow.users,
+        wallets=uow.wallets,
+        refresh_tokens=uow.refresh_tokens,
+        email=email,
+        codes=codes,
+        new_code=new_code,
     )
 
 
@@ -71,7 +79,7 @@ def get_catalog_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> Catalog
 
 
 def get_category_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> CategoryService:
-    return CategoryService(categories=uow.categories)
+    return CategoryService(uow=uow, categories=uow.categories)
 
 
 def get_booking_service(
@@ -86,6 +94,10 @@ def get_booking_service(
         notifications=uow.notifications,
         event_bus=event_bus,
     )
+
+
+def get_review_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReviewService:
+    return ReviewService(uow=uow, bookings=uow.bookings, reviews=uow.reviews)
 
 
 def get_chat_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ChatService:
@@ -107,7 +119,17 @@ def get_notification_service(
 
 
 def get_admin_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> AdminService:
-    return AdminService(uow=uow, disputes=uow.disputes)
+    return AdminService(uow=uow, disputes=uow.disputes, users=uow.users)
+
+
+def get_report_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReportService:
+    return ReportService(
+        uow=uow,
+        disputes=uow.disputes,
+        items=uow.items,
+        messages=uow.messages,
+        users=uow.users,
+    )
 
 
 def get_current_user(
@@ -125,7 +147,10 @@ def get_current_user(
     if record is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if record.status == UserStatus.blocked:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Account is blocked")
+        detail = "Account is blocked"
+        if record.ban_reason:
+            detail = f"{detail}: {record.ban_reason}"
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=detail)
     return CurrentUser(
         id=record.id,
         role=record.role,

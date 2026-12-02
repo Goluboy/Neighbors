@@ -128,7 +128,7 @@ Do not call work complete, fixed, or passing until all of this holds.
 2. `make typecheck` green — mypy covers `app/core`, `app/domain`, `app/services` only.
 3. `make layers` prints nothing.
 4. `pre-commit run --all-files` green.
-5. `python3 -c "from app.main import app; print(len(app.openapi()['paths']))"` reports 48 paths
+5. `python3 -c "from app.main import app; print(len(app.openapi()['paths']))"` reports 53 paths
    (`len(app.routes)` is unreliable: FastAPI stores included routers lazily). Added or removed a
    route — update this number in the same commit.
 

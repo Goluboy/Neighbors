@@ -5,6 +5,7 @@
 """
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any, Generic, Iterable, TypeVar
 
 T = TypeVar("T")
@@ -26,10 +27,18 @@ class Repository(ABC, Generic[T]):
 
 class UserRepository(Repository, ABC):
     @abstractmethod
-    def get_by_phone(self, phone: str) -> Any | None: ...
+    def get_by_email(self, email: str) -> Any | None: ...
 
     @abstractmethod
     def list_active(self, offset: int = 0, limit: int = 50) -> Iterable: ...
+
+
+class RefreshTokenRepository(Repository, ABC):
+    @abstractmethod
+    def get_by_hash(self, token_hash: str) -> Any | None: ...
+
+    @abstractmethod
+    def revoke_all_for_user(self, user_id: int) -> int: ...
 
 
 class WalletRepository(Repository, ABC):
@@ -68,6 +77,9 @@ class ItemRepository(Repository, ABC):
 
 class BookingRepository(Repository, ABC):
     @abstractmethod
+    def get_for_update(self, booking_id: int) -> Any | None: ...
+
+    @abstractmethod
     def list_for_renter(self, renter_id: int, status: str | None) -> Iterable: ...
 
     @abstractmethod
@@ -100,6 +112,15 @@ class ReviewRepository(Repository, ABC):
     def list_for_booking(self, booking_id: int) -> Iterable: ...
 
     @abstractmethod
+    def publish_expired(
+        self,
+        cutoff: datetime,
+        *,
+        booking_id: int | None = None,
+        reviewee_id: int | None = None,
+    ) -> int: ...
+
+    @abstractmethod
     def list_visible_for_user(
         self, user_id: int, cursor: str | None, limit: int
     ) -> tuple[list, str | None]: ...
@@ -120,6 +141,18 @@ class DisputeRepository(Repository, ABC):
     @abstractmethod
     def list_by_status(self, status: str) -> Iterable: ...
 
+    @abstractmethod
+    def get_context(self, dispute_id: int) -> tuple[Any, Any, list[Any]] | None: ...
+
+    @abstractmethod
+    def list_content(
+        self,
+        *,
+        reporter_id: int | None,
+        status: str | None,
+        target_type: str | None,
+    ) -> Iterable: ...
+
 
 class NotificationRepository(Repository, ABC):
     @abstractmethod
@@ -137,6 +170,11 @@ class NotificationRepository(Repository, ABC):
 class SmsSenderPort(ABC):
     @abstractmethod
     def send(self, phone: str, text: str) -> None: ...
+
+
+class EmailSenderPort(ABC):
+    @abstractmethod
+    def send(self, email: str, text: str) -> None: ...
 
 
 class CodeStoragePort(ABC):

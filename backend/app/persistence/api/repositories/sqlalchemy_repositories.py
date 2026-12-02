@@ -4,13 +4,16 @@
 Порты объявлены в app/domain/ports/repositories.py.
 """
 
+from datetime import datetime, timezone
 from typing import Iterable
 
 from sqlalchemy import func as sa_func
 from sqlalchemy import or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.domain.enums import ItemStatus
+from app.core.exceptions import ConflictError
+from app.domain.enums import BookingStatus, ItemStatus
 from app.domain.ports.repositories import (
     BookingRepository,
     CategoryRepository,
@@ -18,6 +21,7 @@ from app.domain.ports.repositories import (
     ItemRepository,
     MessageRepository,
     NotificationRepository,
+    RefreshTokenRepository,
     ReviewRepository,
     TransactionRepository,
     UserRepository,
@@ -49,14 +53,30 @@ class BaseSqlRepo:
 class SqlUserRepository(BaseSqlRepo, UserRepository):
     model = m.User
 
-    def get_by_phone(self, phone: str):
-        return self.db.scalar(select(m.User).where(m.User.phone == phone))
+    def get_by_email(self, email: str):
+        return self.db.scalar(select(m.User).where(m.User.email == email))
 
     def list_active(self, offset: int = 0, limit: int = 50):
         stmt = (
             select(m.User).where(m.User.status == m.UserStatus.active).offset(offset).limit(limit)
         )
         return list(self.db.scalars(stmt))
+
+
+class SqlRefreshTokenRepository(BaseSqlRepo, RefreshTokenRepository):
+    model = m.RefreshToken
+
+    def get_by_hash(self, token_hash: str):
+        return self.db.scalar(select(m.RefreshToken).where(m.RefreshToken.token_hash == token_hash))
+
+    def revoke_all_for_user(self, user_id: int) -> int:
+        result = self.db.execute(
+            update(m.RefreshToken)
+            .where(m.RefreshToken.user_id == user_id, m.RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(timezone.utc))
+        )
+        self.db.flush()
+        return result.rowcount
 
 
 class SqlWalletRepository(BaseSqlRepo, WalletRepository):
@@ -128,6 +148,10 @@ class SqlItemRepository(BaseSqlRepo, ItemRepository):
 class SqlBookingRepository(BaseSqlRepo, BookingRepository):
     model = m.Booking
 
+    def get_for_update(self, booking_id: int):
+        stmt = select(m.Booking).where(m.Booking.id == booking_id).with_for_update()
+        return self.db.scalar(stmt)
+
     def _list(self, column, user_id: int, status: str | None):
         stmt = select(m.Booking).where(column == user_id)
         if status:
@@ -154,6 +178,15 @@ class SqlBookingRepository(BaseSqlRepo, BookingRepository):
 
 class SqlCategoryRepository(BaseSqlRepo, CategoryRepository):
     model = m.Category
+
+    def add(self, values: dict):
+        try:
+            with self.db.begin_nested():
+                return super().add(values)
+        except IntegrityError as exc:
+            if self.get_by_slug(values["slug"]) is None:
+                raise
+            raise ConflictError("Категория с таким slug уже существует") from exc
 
     def list_active(self):
         stmt = (
@@ -211,6 +244,27 @@ class SqlReviewRepository(BaseSqlRepo, ReviewRepository):
     def list_for_booking(self, booking_id: int):
         return list(self.db.scalars(select(m.Review).where(m.Review.booking_id == booking_id)))
 
+    def publish_expired(
+        self,
+        cutoff: datetime,
+        *,
+        booking_id: int | None = None,
+        reviewee_id: int | None = None,
+    ) -> int:
+        returned_bookings = select(m.Booking.id).where(
+            m.Booking.status == BookingStatus.returned,
+            m.Booking.updated_at <= cutoff,
+        )
+        stmt = update(m.Review).where(
+            m.Review.is_visible.is_(False),
+            m.Review.booking_id.in_(returned_bookings),
+        )
+        if booking_id is not None:
+            stmt = stmt.where(m.Review.booking_id == booking_id)
+        if reviewee_id is not None:
+            stmt = stmt.where(m.Review.reviewee_id == reviewee_id)
+        return self.db.execute(stmt.values(is_visible=True)).rowcount or 0
+
     def list_visible_for_user(self, user_id: int, cursor: str | None, limit: int):
         stmt = select(m.Review).where(
             m.Review.reviewee_id == user_id, m.Review.is_visible.is_(True)
@@ -255,6 +309,40 @@ class SqlDisputeRepository(BaseSqlRepo, DisputeRepository):
     def list_by_status(self, status: str) -> Iterable:
         stmt = select(m.Dispute).where(m.Dispute.status == status).order_by(m.Dispute.created_at)
         return list(self.db.scalars(stmt))
+
+    def get_context(self, dispute_id: int):
+        dispute = self.get(dispute_id)
+        if dispute is None or dispute.kind != "booking" or dispute.booking_id is None:
+            return None
+        booking = self.db.get(m.Booking, dispute.booking_id)
+        if booking is None:
+            return None
+        messages = self.db.scalars(
+            select(m.Message)
+            .where(m.Message.booking_id == booking.id)
+            .order_by(m.Message.created_at, m.Message.id)
+        ).all()
+        return dispute, booking, messages
+
+    def list_content(
+        self,
+        *,
+        reporter_id: int | None,
+        status: str | None,
+        target_type: str | None,
+    ) -> Iterable:
+        stmt = select(m.Dispute).where(m.Dispute.kind == "content")
+        if reporter_id is not None:
+            stmt = stmt.where(m.Dispute.reporter_id == reporter_id)
+        if status is not None:
+            stmt = stmt.where(m.Dispute.status == status)
+        if target_type == "item":
+            stmt = stmt.where(m.Dispute.item_id.is_not(None))
+        elif target_type == "message":
+            stmt = stmt.where(m.Dispute.message_id.is_not(None))
+        elif target_type == "user":
+            stmt = stmt.where(m.Dispute.reported_user_id.is_not(None))
+        return list(self.db.scalars(stmt.order_by(m.Dispute.created_at.desc())))
 
 
 class SqlNotificationRepository(BaseSqlRepo, NotificationRepository):

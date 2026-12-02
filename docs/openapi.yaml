@@ -54,10 +54,10 @@ security:
 
 paths:
   # ==================== AUTH ====================
-  /auth/phone/send-code:
+  /auth/email/send-code:
     post:
       tags: [auth]
-      summary: Отправить SMS-код (регистрация / сброс пароля)
+      summary: Отправить email-код (регистрация / сброс пароля)
       security: []
       requestBody:
         required: true
@@ -78,7 +78,7 @@ paths:
   /auth/register:
     post:
       tags: [auth]
-      summary: Регистрация по коду из SMS с заданием пароля
+      summary: Регистрация по коду из email с заданием пароля
       security: []
       requestBody:
         required: true
@@ -101,7 +101,7 @@ paths:
   /auth/login:
     post:
       tags: [auth]
-      summary: Вход по номеру телефона и паролю
+      summary: Вход по email и паролю
       security: []
       requestBody:
         required: true
@@ -153,7 +153,7 @@ paths:
   /auth/password/reset:
     post:
       tags: [auth]
-      summary: Восстановить пароль по коду из SMS
+      summary: Восстановить пароль по коду из email
       security: []
       requestBody:
         required: true
@@ -166,8 +166,6 @@ paths:
           description: Пароль изменён
         "400":
           $ref: "#/components/responses/BadRequest"
-        "404":
-          $ref: "#/components/responses/NotFound"
 
   /auth/password/change:
     post:
@@ -1159,12 +1157,15 @@ paths:
     post:
       tags: [reviews]
       summary: Поставить оценку
+      description: >-
+        Доступно участникам после возврата. Поздняя оценка принимается и публикуется сразу.
+        Повторная оценка отвечает 409.
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       requestBody:
         required: true
         content:
@@ -1178,15 +1179,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Review"
+        "409":
+          description: Бронь еще не возвращена или оценка уже отправлена
     get:
       tags: [reviews]
       summary: Обе оценки по сделке (только стороны)
+      description: >-
+        Своя оценка видна сразу; встречная — после взаимной оценки или через три дня после возврата.
+        Поздняя оценка принимается и публикуется сразу.
       parameters:
         - name: id
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       responses:
         "200":
           description: Оценки
@@ -1231,7 +1237,7 @@ paths:
   /wallet/top-up:
     post:
       tags: [wallet]
-      summary: Пополнить баланс (учебная заглушка)
+      summary: Пополнить виртуальный баланс (учебная симуляция, без реальных платежей)
       requestBody:
         required: true
         content:
@@ -1242,7 +1248,7 @@ paths:
                 amount:
                   type: number
                   format: decimal
-                  minimum: 0
+                  exclusiveMinimum: 0
               required: [amount]
       responses:
         "200":
@@ -1388,6 +1394,7 @@ paths:
     post:
       tags: [reports]
       summary: Пожаловаться на контент/пользователя
+      description: Цель должна существовать. Ожидающая жалоба не меняет видимость цели.
       requestBody:
         required: true
         content:
@@ -1401,6 +1408,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /reports/me:
     get:
@@ -1607,26 +1616,30 @@ paths:
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                reason:
-                  type: string
-                duration_days:
-                  type: integer
-                  description: 0 = навсегда
+            type: integer
+        - name: reason
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: Заблокирован
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicUser"
+                type: object
+                required: [id, status]
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    type: string
+                    enum: [blocked]
+        "403":
+          description: Self-ban, moderator target, or missing moderator role
+        "404":
+          description: Пользователь не найден
 
   /admin/users/{id}/unban:
     post:
@@ -1674,7 +1687,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Category"
+                $ref: "#/components/schemas/AdminCategory"
+        "409":
+          $ref: "#/components/responses/Conflict"
 
   /admin/categories/{id}:
     patch:
@@ -1763,15 +1778,16 @@ components:
     SendCodeRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         purpose:
           type: string
           description: Для чего запрошен код
           enum: [registration, password_reset]
           default: registration
-      required: [phone]
+      required: [email]
 
     SendCodeResponse:
       type: object
@@ -1784,12 +1800,13 @@ components:
     RegisterRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         code:
           type: string
-          description: Код из SMS
+          description: Код из email
         password:
           type: string
           format: password
@@ -1798,33 +1815,35 @@ components:
         name:
           type: string
           description: Отображаемое имя (необязательно при регистрации)
-      required: [phone, code, password]
+      required: [email, code, password]
 
     LoginRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
-          example: "+79991234567"
+          format: email
+          example: "user@example.com"
         password:
           type: string
           format: password
-      required: [phone, password]
+      required: [email, password]
 
     PasswordResetRequest:
       type: object
       properties:
-        phone:
+        email:
           type: string
+          format: email
         code:
           type: string
-          description: Код из SMS с purpose=password_reset
+          description: Код из email с purpose=password_reset
         new_password:
           type: string
           format: password
           minLength: 8
           maxLength: 128
-      required: [phone, code, new_password]
+      required: [email, code, new_password]
 
     PasswordChangeRequest:
       type: object
@@ -1850,6 +1869,8 @@ components:
           type: integer
         user:
           $ref: "#/components/schemas/UserBrief"
+        is_new_user:
+          type: boolean
       required: [access_token, refresh_token, expires_in, user]
 
     RefreshRequest:
@@ -1872,8 +1893,12 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+        email:
+          type: string
+          format: email
         phone:
           type: string
+          nullable: true
         name:
           type: string
         avatar_url:
@@ -1978,17 +2003,45 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
+          maxLength: 100
         slug:
           type: string
+          minLength: 1
+          maxLength: 50
         description:
           type: string
+          nullable: true
         icon_url:
           type: string
+          maxLength: 500
+          nullable: true
         is_active:
           type: boolean
         sort_order:
           type: integer
       required: [name, slug]
+
+    AdminCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon_url:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+      required: [id, name, slug, description, icon_url, is_active, sort_order]
 
     DealType:
       type: string
@@ -2539,14 +2592,14 @@ components:
       type: object
       properties:
         id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         target_type:
           type: string
           enum: [item, message, user]
         target_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reporter_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reason:
           type: string
         status:
@@ -2566,7 +2619,7 @@ components:
           type: string
           enum: [item, message, user]
         target_id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         reason:
           type: string
       required: [target_type, target_id, reason]
@@ -2638,8 +2691,12 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+        email:
+          type: string
+          format: email
         phone:
           type: string
+          nullable: true
         name:
           type: string
         avatar_url:

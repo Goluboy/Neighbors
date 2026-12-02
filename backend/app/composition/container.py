@@ -7,7 +7,13 @@ FastAPI-зависимости (app/api/deps.py) берут сервисы от�
 from functools import lru_cache
 
 from app.core.config import settings
-from app.domain.ports.repositories import CodeStoragePort, EventBusPort, SmsSenderPort
+from app.domain.ports.repositories import (
+    CodeStoragePort,
+    EmailSenderPort,
+    EventBusPort,
+    SmsSenderPort,
+)
+from app.infrastructure.email import ConsoleEmailSender, SmtpEmailSender
 from app.infrastructure.eventbus_redis import InMemoryEventBus
 from app.infrastructure.sms import ConsoleSmsSender, InMemoryCodeStorage, generate_code
 
@@ -22,6 +28,23 @@ def get_code_factory():
 def get_sms_sender() -> SmsSenderPort:
     # TODO(prod): по settings.SMS_PROVIDER выбирать реальный шлюз
     return ConsoleSmsSender()
+
+
+@lru_cache
+def get_email_sender() -> EmailSenderPort:
+    if settings.EMAIL_PROVIDER == "stub":
+        return ConsoleEmailSender()
+    if settings.EMAIL_PROVIDER == "smtp":
+        if not settings.EMAIL_SMTP_HOST:
+            raise ValueError("EMAIL_SMTP_HOST is required when EMAIL_PROVIDER=smtp")
+        return SmtpEmailSender(
+            host=settings.EMAIL_SMTP_HOST,
+            port=settings.EMAIL_SMTP_PORT,
+            username=settings.EMAIL_SMTP_USERNAME,
+            password=settings.EMAIL_SMTP_PASSWORD,
+            from_address=settings.EMAIL_FROM_ADDRESS,
+        )
+    raise ValueError(f"Unsupported EMAIL_PROVIDER: {settings.EMAIL_PROVIDER}")
 
 
 @lru_cache

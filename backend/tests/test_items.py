@@ -3,10 +3,11 @@
 from app.core.security import create_access_token
 from app.domain.enums import ItemStatus
 from app.persistence.models import Category, Item, User
+from tests.factories import make_user
 
 
 def _owner_and_category(db) -> tuple[User, Category]:
-    owner = User(phone="+79990000201")
+    owner = make_user(phone="+79990000201")
     category = Category(name="Ремонт", slug="repair")
     db.add_all([owner, category])
     db.commit()
@@ -72,7 +73,7 @@ def test_prohibited_item_is_rejected(client, db_session):
 
 def test_my_items_returns_only_owners_items_and_filters_status(client, db_session):
     owner, category = _owner_and_category(db_session)
-    other_owner = User(phone="+79990000202")
+    other_owner = make_user(phone="+79990000202")
     db_session.add(other_owner)
     db_session.commit()
     available = _create_item(db_session, owner, category, ItemStatus.available)
@@ -115,7 +116,7 @@ def test_my_items_rejects_unknown_status(client, db_session):
 
 def test_get_item_hides_hidden_item_from_non_owner(client, db_session):
     owner, category = _owner_and_category(db_session)
-    other_user = User(phone="+79990000203")
+    other_user = make_user(phone="+79990000203")
     db_session.add(other_user)
     db_session.commit()
     item = _create_item(db_session, owner, category, ItemStatus.hidden)
@@ -132,7 +133,7 @@ def test_get_item_hides_hidden_item_from_non_owner(client, db_session):
 
 def test_get_item_returns_available_item_to_another_user(client, db_session):
     owner, category = _owner_and_category(db_session)
-    other_user = User(phone="+79990000204")
+    other_user = make_user(phone="+79990000204")
     db_session.add(other_user)
     db_session.commit()
     item = _create_item(db_session, owner, category, ItemStatus.available)

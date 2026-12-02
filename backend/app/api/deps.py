@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.composition.container import (
     get_code_factory,
     get_code_storage,
+    get_email_sender,
     get_event_bus,
-    get_sms_sender,
 )
 from app.core.database import get_db
 from app.core.security import decode_token
@@ -44,12 +44,18 @@ def get_uow(db: Session = Depends(get_db)) -> Iterator[SqlAlchemyUnitOfWork]:
 
 def get_auth_service(
     uow: SqlAlchemyUnitOfWork = Depends(get_uow),
-    sms=Depends(get_sms_sender),
+    email=Depends(get_email_sender),
     codes=Depends(get_code_storage),
     new_code=Depends(get_code_factory),
 ) -> AuthService:
     return AuthService(
-        uow=uow, users=uow.users, wallets=uow.wallets, sms=sms, codes=codes, new_code=new_code
+        uow=uow,
+        users=uow.users,
+        wallets=uow.wallets,
+        refresh_tokens=uow.refresh_tokens,
+        email=email,
+        codes=codes,
+        new_code=new_code,
     )
 
 

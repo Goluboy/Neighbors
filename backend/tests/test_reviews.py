@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from app.core.security import create_access_token
 from app.domain.enums import BookingStatus, ItemStatus
 from app.persistence.models import Booking, Category, Item, Review, User
+from tests.factories import make_user
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -10,8 +11,8 @@ def _headers(user: User) -> dict[str, str]:
 
 
 def _booking(db_session, status=BookingStatus.returned, updated_at=None):
-    owner = User(phone="+79990000841")
-    renter = User(phone="+79990000842")
+    owner = make_user(phone="+79990000841")
+    renter = make_user(phone="+79990000842")
     db_session.add_all([owner, renter])
     db_session.flush()
     category = Category(name="Review tests", slug="review-tests")
@@ -140,7 +141,7 @@ def test_review_becomes_visible_after_three_days_from_return(client, db_session)
 
 def test_only_booking_participants_can_submit_one_review_after_return(client, db_session):
     owner, renter, booking = _booking(db_session, status=BookingStatus.rented)
-    outsider = User(phone="+79990000883")
+    outsider = make_user(phone="+79990000883")
     db_session.add(outsider)
     db_session.commit()
 
@@ -195,7 +196,7 @@ def test_late_review_is_accepted_and_published_immediately(client, db_session):
 
 
 def test_review_comment_cannot_exceed_openapi_limit(client, db_session):
-    user = User(phone="+79990000891")
+    user = make_user(phone="+79990000891")
     db_session.add(user)
     db_session.commit()
 

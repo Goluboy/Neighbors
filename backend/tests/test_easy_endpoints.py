@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.core.security import create_access_token
 from app.domain.enums import BookingStatus, ItemStatus, UserRole, UserStatus
 from app.persistence.models import Booking, Category, Item, User, Wallet
+from tests.factories import make_user
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -21,8 +22,8 @@ def _category(db) -> Category:
 
 
 def test_booking_list_and_details_respect_participants(client, db_session):
-    owner = User(phone="+79990000801")
-    renter = User(phone="+79990000802")
+    owner = make_user(phone="+79990000801")
+    renter = make_user(phone="+79990000802")
     db_session.add_all([owner, renter])
     db_session.flush()
     db_session.add(Wallet(user_id=renter.id, total_balance=100, held_balance=0))
@@ -56,8 +57,8 @@ def test_booking_list_and_details_respect_participants(client, db_session):
 
 
 def test_chat_and_unread_count(client, db_session):
-    owner = User(phone="+79990000811")
-    renter = User(phone="+79990000812")
+    owner = make_user(phone="+79990000811")
+    renter = make_user(phone="+79990000812")
     db_session.add_all([owner, renter])
     db_session.flush()
     category = _category(db_session)
@@ -92,7 +93,7 @@ def test_chat_and_unread_count(client, db_session):
 
 
 def test_wallet_top_up_creates_transaction(client, db_session):
-    user = User(phone="+79990000821")
+    user = make_user(phone="+79990000821")
     db_session.add(user)
     db_session.flush()
     db_session.add(Wallet(user_id=user.id, total_balance=10, held_balance=0))
@@ -122,7 +123,7 @@ def test_wallet_top_up_has_wallet_response_contract(client):
 
 
 def test_notifications_and_history(client, db_session):
-    user = User(phone="+79990000831")
+    user = make_user(phone="+79990000831")
     db_session.add(user)
     db_session.commit()
 
@@ -136,8 +137,8 @@ def test_notifications_and_history(client, db_session):
 
 
 def test_moderator_can_unban_user(client, db_session):
-    moderator = User(phone="+79990000841", role=UserRole.moderator)
-    blocked = User(phone="+79990000842", status=UserStatus.blocked)
+    moderator = make_user(phone="+79990000841", role=UserRole.moderator)
+    blocked = make_user(phone="+79990000842", status=UserStatus.blocked)
     db_session.add_all([moderator, blocked])
     db_session.commit()
 
@@ -153,8 +154,8 @@ def test_moderator_can_unban_user(client, db_session):
 
 
 def test_moderator_can_ban_user_and_user_sees_reason(client, db_session):
-    moderator = User(phone="+79990000845", role=UserRole.moderator)
-    user = User(phone="+79990000846")
+    moderator = make_user(phone="+79990000845", role=UserRole.moderator)
+    user = make_user(phone="+79990000846")
     db_session.add_all([moderator, user])
     db_session.commit()
 
@@ -173,8 +174,8 @@ def test_moderator_can_ban_user_and_user_sees_reason(client, db_session):
 
 
 def test_moderator_cannot_ban_self_or_another_moderator(client, db_session):
-    moderator = User(phone="+79990000847", role=UserRole.moderator)
-    other_moderator = User(phone="+79990000848", role=UserRole.moderator)
+    moderator = make_user(phone="+79990000847", role=UserRole.moderator)
+    other_moderator = make_user(phone="+79990000848", role=UserRole.moderator)
     db_session.add_all([moderator, other_moderator])
     db_session.commit()
 
@@ -194,8 +195,8 @@ def test_moderator_cannot_ban_self_or_another_moderator(client, db_session):
 
 
 def test_ban_returns_404_for_unknown_user_and_requires_moderator(client, db_session):
-    moderator = User(phone="+79990000849", role=UserRole.moderator)
-    user = User(phone="+79990000850")
+    moderator = make_user(phone="+79990000849", role=UserRole.moderator)
+    user = make_user(phone="+79990000850")
     db_session.add_all([moderator, user])
     db_session.commit()
 
@@ -214,8 +215,8 @@ def test_ban_returns_404_for_unknown_user_and_requires_moderator(client, db_sess
 
 
 def test_repeated_ban_replaces_reason(client, db_session):
-    moderator = User(phone="+79990000851", role=UserRole.moderator)
-    user = User(phone="+79990000852")
+    moderator = make_user(phone="+79990000851", role=UserRole.moderator)
+    user = make_user(phone="+79990000852")
     db_session.add_all([moderator, user])
     db_session.commit()
 
@@ -233,8 +234,8 @@ def test_repeated_ban_replaces_reason(client, db_session):
 
 
 def test_unban_clears_stored_reason(client, db_session):
-    moderator = User(phone="+79990000853", role=UserRole.moderator)
-    user = User(phone="+79990000854")
+    moderator = make_user(phone="+79990000853", role=UserRole.moderator)
+    user = make_user(phone="+79990000854")
     db_session.add_all([moderator, user])
     db_session.commit()
     client.post(
@@ -254,8 +255,8 @@ def test_unban_clears_stored_reason(client, db_session):
 
 
 def test_unban_rejects_unknown_user_and_non_moderator(client, db_session):
-    moderator = User(phone="+79990000843", role=UserRole.moderator)
-    user = User(phone="+79990000844")
+    moderator = make_user(phone="+79990000843", role=UserRole.moderator)
+    user = make_user(phone="+79990000844")
     db_session.add_all([moderator, user])
     db_session.commit()
 

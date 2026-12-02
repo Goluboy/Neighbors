@@ -27,10 +27,18 @@ class Repository(ABC, Generic[T]):
 
 class UserRepository(Repository, ABC):
     @abstractmethod
-    def get_by_phone(self, phone: str) -> Any | None: ...
+    def get_by_email(self, email: str) -> Any | None: ...
 
     @abstractmethod
     def list_active(self, offset: int = 0, limit: int = 50) -> Iterable: ...
+
+
+class RefreshTokenRepository(Repository, ABC):
+    @abstractmethod
+    def get_by_hash(self, token_hash: str) -> Any | None: ...
+
+    @abstractmethod
+    def revoke_all_for_user(self, user_id: int) -> int: ...
 
 
 class WalletRepository(Repository, ABC):
@@ -162,6 +170,11 @@ class NotificationRepository(Repository, ABC):
 class SmsSenderPort(ABC):
     @abstractmethod
     def send(self, phone: str, text: str) -> None: ...
+
+
+class EmailSenderPort(ABC):
+    @abstractmethod
+    def send(self, email: str, text: str) -> None: ...
 
 
 class CodeStoragePort(ABC):

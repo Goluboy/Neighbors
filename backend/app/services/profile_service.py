@@ -81,6 +81,7 @@ class ProfileService:
         rating, cnt = self.reviews.rating_summary(user_id)
         return {
             "id": user.id,
+            "email": user.email,
             "phone": user.phone,
             "name": user.name,
             "bio": user.bio,

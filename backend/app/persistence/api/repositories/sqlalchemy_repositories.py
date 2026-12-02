@@ -4,7 +4,7 @@
 Порты объявлены в app/domain/ports/repositories.py.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Iterable
 
 from sqlalchemy import func as sa_func
@@ -21,6 +21,7 @@ from app.domain.ports.repositories import (
     ItemRepository,
     MessageRepository,
     NotificationRepository,
+    RefreshTokenRepository,
     ReviewRepository,
     TransactionRepository,
     UserRepository,
@@ -52,14 +53,30 @@ class BaseSqlRepo:
 class SqlUserRepository(BaseSqlRepo, UserRepository):
     model = m.User
 
-    def get_by_phone(self, phone: str):
-        return self.db.scalar(select(m.User).where(m.User.phone == phone))
+    def get_by_email(self, email: str):
+        return self.db.scalar(select(m.User).where(m.User.email == email))
 
     def list_active(self, offset: int = 0, limit: int = 50):
         stmt = (
             select(m.User).where(m.User.status == m.UserStatus.active).offset(offset).limit(limit)
         )
         return list(self.db.scalars(stmt))
+
+
+class SqlRefreshTokenRepository(BaseSqlRepo, RefreshTokenRepository):
+    model = m.RefreshToken
+
+    def get_by_hash(self, token_hash: str):
+        return self.db.scalar(select(m.RefreshToken).where(m.RefreshToken.token_hash == token_hash))
+
+    def revoke_all_for_user(self, user_id: int) -> int:
+        result = self.db.execute(
+            update(m.RefreshToken)
+            .where(m.RefreshToken.user_id == user_id, m.RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(timezone.utc))
+        )
+        self.db.flush()
+        return result.rowcount
 
 
 class SqlWalletRepository(BaseSqlRepo, WalletRepository):

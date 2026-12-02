@@ -57,3 +57,10 @@ class ProhibitedItemError(DomainError):
 
     code = "PROHIBITED_ITEM"
     http_status = 422
+
+
+class EmailDeliveryError(DomainError):
+    """Почтовый сервис временно недоступен."""
+
+    code = "EMAIL_DELIVERY_FAILED"
+    http_status = 503

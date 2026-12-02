@@ -3,10 +3,11 @@
 from app.core.security import create_access_token
 from app.domain.enums import ItemStatus
 from app.persistence.models import Category, Item, User
+from tests.factories import make_user
 
 
 def _user(db, phone: str, *, lat=None, lon=None) -> User:
-    user = User(phone=phone, latitude=lat, longitude=lon)
+    user = make_user(phone=phone, latitude=lat, longitude=lon)
     db.add(user)
     db.commit()
     return user

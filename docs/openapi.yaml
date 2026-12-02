@@ -166,8 +166,6 @@ paths:
           description: Пароль изменён
         "400":
           $ref: "#/components/responses/BadRequest"
-        "404":
-          $ref: "#/components/responses/NotFound"
 
   /auth/password/change:
     post:
@@ -1871,6 +1869,8 @@ components:
           type: integer
         user:
           $ref: "#/components/schemas/UserBrief"
+        is_new_user:
+          type: boolean
       required: [access_token, refresh_token, expires_in, user]
 
     RefreshRequest:

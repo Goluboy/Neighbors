@@ -2,20 +2,45 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.domain.enums import DisputeStatus, ReportTarget
 
 
 # ---------- Auth (UC-1) ----------
-class SendCodeRequest(BaseModel):
-    phone: str = Field(pattern=r"^\+?[78][-\( ]?\d{3}[-\) ]?\d{3}[-\s]?\d{2}[-\s]?\d{2}$")
+class SendEmailCodeRequest(BaseModel):
+    email: EmailStr
+    purpose: Literal["registration", "password_reset"] = "registration"
 
 
-class VerifyCodeRequest(BaseModel):
-    phone: str
+class RegisterRequest(BaseModel):
+    email: EmailStr
     code: str
+    password: str = Field(min_length=8, max_length=128)
+    name: str | None = None
+
+
+class SendCodeResponse(BaseModel):
+    code_ttl_seconds: int
+    retry_after_seconds: int
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+    code: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class TokenResponse(BaseModel):
@@ -45,7 +70,8 @@ class UserProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    phone: str
+    email: EmailStr
+    phone: str | None = None
     name: str | None = None
     bio: str | None = None
     latitude: Decimal | None = None

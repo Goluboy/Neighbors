@@ -1,6 +1,7 @@
 from app.core.security import create_access_token
 from app.domain.enums import BookingStatus, DisputeKind, DisputeStatus, ItemStatus, UserRole
 from app.persistence.models import Booking, Category, Dispute, Item, ItemPhoto, Message, User
+from tests.factories import make_user
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -8,9 +9,9 @@ def _headers(user: User) -> dict[str, str]:
 
 
 def test_my_reports_only_returns_reporters_content_reports(client, db_session):
-    reporter = User(phone="+79990000901")
-    other_reporter = User(phone="+79990000902")
-    target = User(phone="+79990000903")
+    reporter = make_user(phone="+79990000901")
+    other_reporter = make_user(phone="+79990000902")
+    target = make_user(phone="+79990000903")
     db_session.add_all([reporter, other_reporter, target])
     db_session.flush()
     own_report = Dispute(
@@ -55,8 +56,8 @@ def test_my_reports_only_returns_reporters_content_reports(client, db_session):
 
 
 def test_admin_report_list_filters_status_and_target_type(client, db_session):
-    moderator = User(phone="+79990000911", role=UserRole.moderator)
-    target = User(phone="+79990000912")
+    moderator = make_user(phone="+79990000911", role=UserRole.moderator)
+    target = make_user(phone="+79990000912")
     db_session.add_all([moderator, target])
     db_session.flush()
     matching = Dispute(
@@ -95,7 +96,7 @@ def test_admin_report_list_filters_status_and_target_type(client, db_session):
 
 
 def test_admin_report_list_rejects_non_moderators(client, db_session):
-    user = User(phone="+79990000921")
+    user = make_user(phone="+79990000921")
     db_session.add(user)
     db_session.commit()
 
@@ -105,9 +106,9 @@ def test_admin_report_list_rejects_non_moderators(client, db_session):
 
 
 def test_moderator_can_read_booking_dispute_context(client, db_session):
-    moderator = User(phone="+79990000925", role=UserRole.moderator)
-    owner = User(phone="+79990000926", name="Owner", address_text="Private address")
-    renter = User(phone="+79990000927", name="Renter")
+    moderator = make_user(phone="+79990000925", role=UserRole.moderator)
+    owner = make_user(phone="+79990000926", name="Owner", address_text="Private address")
+    renter = make_user(phone="+79990000927", name="Renter")
     category = Category(name="Инструменты", slug="tools")
     db_session.add_all([moderator, owner, renter, category])
     db_session.flush()
@@ -162,8 +163,8 @@ def test_moderator_can_read_booking_dispute_context(client, db_session):
 
 
 def test_dispute_context_is_moderator_only_and_hides_content_reports(client, db_session):
-    moderator = User(phone="+79990000928", role=UserRole.moderator)
-    reporter = User(phone="+79990000929")
+    moderator = make_user(phone="+79990000928", role=UserRole.moderator)
+    reporter = make_user(phone="+79990000929")
     db_session.add_all([moderator, reporter])
     db_session.flush()
     report = Dispute(
@@ -192,8 +193,8 @@ def test_dispute_context_is_moderator_only_and_hides_content_reports(client, db_
 
 
 def test_user_can_create_report_for_existing_user(client, db_session):
-    reporter = User(phone="+79990000931")
-    target = User(phone="+79990000932")
+    reporter = make_user(phone="+79990000931")
+    target = make_user(phone="+79990000932")
     db_session.add_all([reporter, target])
     db_session.commit()
 
@@ -221,7 +222,7 @@ def test_user_can_create_report_for_existing_user(client, db_session):
 
 
 def test_report_rejects_missing_target(client, db_session):
-    reporter = User(phone="+79990000941")
+    reporter = make_user(phone="+79990000941")
     db_session.add(reporter)
     db_session.commit()
 
@@ -244,8 +245,8 @@ def test_report_rejects_missing_target(client, db_session):
 
 
 def test_reporting_item_does_not_hide_it(client, db_session):
-    reporter = User(phone="+79990000942")
-    owner = User(phone="+79990000943")
+    reporter = make_user(phone="+79990000942")
+    owner = make_user(phone="+79990000943")
     category = Category(name="Ремонт", slug="repair")
     db_session.add_all([reporter, owner, category])
     db_session.flush()
@@ -275,9 +276,9 @@ def test_reporting_item_does_not_hide_it(client, db_session):
 
 
 def test_user_can_report_existing_message(client, db_session):
-    reporter = User(phone="+79990000944")
-    owner = User(phone="+79990000945")
-    renter = User(phone="+79990000946")
+    reporter = make_user(phone="+79990000944")
+    owner = make_user(phone="+79990000945")
+    renter = make_user(phone="+79990000946")
     category = Category(name="Инструменты", slug="tools")
     db_session.add_all([reporter, owner, renter, category])
     db_session.flush()

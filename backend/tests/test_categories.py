@@ -3,6 +3,7 @@
 from app.core.security import create_access_token
 from app.domain.enums import UserRole
 from app.persistence.models import Category, User
+from tests.factories import make_user
 
 
 def _headers(user: User) -> dict[str, str]:
@@ -48,7 +49,7 @@ def test_get_category_hides_inactive_and_unknown_categories(client, db_session):
 
 
 def test_moderator_can_create_category(client, db_session):
-    moderator = User(phone="+79990000951", role=UserRole.moderator)
+    moderator = make_user(phone="+79990000951", role=UserRole.moderator)
     db_session.add(moderator)
     db_session.commit()
 
@@ -86,7 +87,7 @@ def test_moderator_can_create_category(client, db_session):
 
 
 def test_category_creation_rejects_duplicate_slug(client, db_session):
-    moderator = User(phone="+79990000961", role=UserRole.moderator)
+    moderator = make_user(phone="+79990000961", role=UserRole.moderator)
     db_session.add_all([moderator, Category(name="Ремонт", slug="repair")])
     db_session.commit()
 
@@ -101,7 +102,7 @@ def test_category_creation_rejects_duplicate_slug(client, db_session):
 
 
 def test_category_creation_requires_moderator(client, db_session):
-    user = User(phone="+79990000971")
+    user = make_user(phone="+79990000971")
     db_session.add(user)
     db_session.commit()
 

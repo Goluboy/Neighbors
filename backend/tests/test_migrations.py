@@ -10,7 +10,7 @@ def test_user_ban_reason_migration_is_reversible(tmp_path):
     database_url = f"sqlite:///{tmp_path / 'neighbors.sqlite'}"
     engine = create_engine(database_url)
     with engine.begin() as connection:
-        connection.execute(text("CREATE TABLE users (id INTEGER PRIMARY KEY)"))
+        connection.execute(text("CREATE TABLE users (id INTEGER PRIMARY KEY, phone VARCHAR(20))"))
 
     environment = os.environ | {"DATABASE_URL": database_url}
     backend_dir = Path(__file__).parents[1]

@@ -1,11 +1,23 @@
 """JWT-утилиты и заглушка безопасности для учебной версии."""
 
+import hashlib
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from jose import JWTError, jwt
+from pwdlib import PasswordHash
 
 from app.core.config import settings
+
+_password_hasher = PasswordHash.recommended()
+
+
+def hash_password(password: str) -> str:
+    return _password_hasher.hash(password)
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    return _password_hasher.verify(password, password_hash)
 
 
 def create_token(subject: str | UUID, expires_delta: timedelta, token_type: str = "access") -> str:
@@ -24,6 +36,11 @@ def create_access_token(user_id: str | UUID) -> str:
 
 def create_refresh_token(user_id: str | UUID) -> str:
     return create_token(user_id, timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS), "refresh")
+
+
+def hash_token(token: str) -> str:
+    """Stable hash for storing refresh tokens without the raw value."""
+    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def decode_token(token: str) -> dict:

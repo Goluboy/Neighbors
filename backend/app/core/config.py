@@ -24,6 +24,12 @@ class Settings(BaseSettings):
 
     # SMS-заглушка (учебный MVP: код всегда "1234", см. utils/sms.py)
     SMS_PROVIDER: str = "stub"
+    EMAIL_PROVIDER: str = "stub"
+    EMAIL_SMTP_HOST: str | None = None
+    EMAIL_SMTP_PORT: int = 587
+    EMAIL_SMTP_USERNAME: str | None = None
+    EMAIL_SMTP_PASSWORD: str | None = None
+    EMAIL_FROM_ADDRESS: str = "no-reply@neighbors.local"
     VERIFICATION_CODE_TTL_SECONDS: int = 300
     VERIFICATION_MAX_ATTEMPTS: int = 5
 

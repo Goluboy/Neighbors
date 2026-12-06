@@ -59,6 +59,13 @@ class ProhibitedItemError(DomainError):
     http_status = 422
 
 
+class InvalidPhotoError(DomainError):
+    """Файл фото не прошёл проверку типа, размера или декодирования."""
+
+    code = "INVALID_PHOTO"
+    http_status = 422
+
+
 class EmailDeliveryError(DomainError):
     """Почтовый сервис временно недоступен."""
 

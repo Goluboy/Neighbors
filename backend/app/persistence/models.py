@@ -121,6 +121,10 @@ class Item(Base):
     )
     bookings: Mapped[list["Booking"]] = relationship(back_populates="item")
 
+    @property
+    def main_photo_url(self) -> str | None:
+        return next((photo.url for photo in self.photos if photo.is_main), None)
+
 
 class ItemPhoto(Base):
     __tablename__ = "item_photos"

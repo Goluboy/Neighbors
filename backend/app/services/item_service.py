@@ -9,7 +9,13 @@ from app.core.exceptions import (
     ProhibitedItemError,
 )
 from app.domain.enums import ItemStatus
-from app.domain.ports.repositories import BookingRepository, CategoryRepository, ItemRepository
+from app.domain.photos import build_photo_key, validate_photo
+from app.domain.ports.repositories import (
+    BookingRepository,
+    CategoryRepository,
+    ItemPhotoRepository,
+    ItemRepository,
+)
 from app.domain.prohibited import contains_prohibited
 
 
@@ -21,11 +27,13 @@ class ItemService:
         items: ItemRepository,
         bookings: BookingRepository,
         categories: CategoryRepository,
+        photos: ItemPhotoRepository,
     ):
         self.uow = uow
         self.items = items
         self.bookings = bookings
         self.categories = categories
+        self.photos = photos
 
     # ---------- UC-6: публикация ----------
     def create_item(
@@ -106,6 +114,48 @@ class ItemService:
         # TODO: удалить объекты фото из S3 через FileStoragePort.delete(storage_key)
         self.items.delete(item)
         self.uow.commit()
+
+    # ---------- фото (UC-6) ----------
+    def upload_photo(
+        self,
+        item_id: int,
+        owner_id: int,
+        *,
+        data: bytes,
+        content_type: str | None,
+        is_main: bool,
+        storage,
+        process,
+    ):
+        item = self._get_owned(item_id, owner_id)
+        validate_photo(data, content_type)
+        processed, mime = process(data, content_type)
+        key = build_photo_key(item.id, mime)
+        url = storage.upload(key, processed, mime)
+        if is_main:
+            for photo in item.photos:
+                photo.is_main = False
+        try:
+            photo = self.photos.add(
+                dict(item_id=item.id, url=url, storage_key=key, is_main=is_main)
+            )
+            self.uow.commit()
+        except Exception:
+            self.uow.rollback()
+            storage.delete(key)
+            raise
+        return photo
+
+    def delete_photo(self, item_id: int, owner_id: int, photo_id: int, *, storage) -> None:
+        item = self._get_owned(item_id, owner_id)
+        photo = self.photos.get(photo_id)
+        if photo is None or photo.item_id != item.id:
+            raise NotFoundError("Фото не найдено")
+        storage_key = photo.storage_key
+        self.photos.delete(photo)
+        self.uow.commit()
+        if storage_key:
+            storage.delete(storage_key)
 
     def _get_owned(self, item_id: int, user_id: int):
         item = self.items.get(item_id)

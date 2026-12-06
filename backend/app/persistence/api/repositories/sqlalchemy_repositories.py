@@ -18,6 +18,7 @@ from app.domain.ports.repositories import (
     BookingRepository,
     CategoryRepository,
     DisputeRepository,
+    ItemPhotoRepository,
     ItemRepository,
     MessageRepository,
     NotificationRepository,
@@ -143,6 +144,14 @@ class SqlItemRepository(BaseSqlRepo, ItemRepository):
             (it, None) for it in rows[:limit]
         ]  # (item, distance_m) — distance считает GeoService
         return items, next_cursor
+
+
+class SqlItemPhotoRepository(BaseSqlRepo, ItemPhotoRepository):
+    model = m.ItemPhoto
+
+    def list_by_item(self, item_id: int):
+        stmt = select(m.ItemPhoto).where(m.ItemPhoto.item_id == item_id).order_by(m.ItemPhoto.id)
+        return list(self.db.scalars(stmt))
 
 
 class SqlBookingRepository(BaseSqlRepo, BookingRepository):

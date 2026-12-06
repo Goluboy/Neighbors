@@ -9,6 +9,7 @@ from app.persistence.api.repositories.sqlalchemy_repositories import (
     SqlBookingRepository,
     SqlCategoryRepository,
     SqlDisputeRepository,
+    SqlItemPhotoRepository,
     SqlItemRepository,
     SqlMessageRepository,
     SqlNotificationRepository,
@@ -27,6 +28,7 @@ class SqlAlchemyUnitOfWork:
         self.users = SqlUserRepository(session)
         self.wallets = SqlWalletRepository(session)
         self.items = SqlItemRepository(session)
+        self.item_photos = SqlItemPhotoRepository(session)
         self.bookings = SqlBookingRepository(session)
         self.categories = SqlCategoryRepository(session)
         self.messages = SqlMessageRepository(session)

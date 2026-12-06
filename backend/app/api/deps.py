@@ -71,7 +71,13 @@ def get_profile_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> Profile
 
 
 def get_item_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ItemService:
-    return ItemService(uow=uow, items=uow.items, bookings=uow.bookings, categories=uow.categories)
+    return ItemService(
+        uow=uow,
+        items=uow.items,
+        bookings=uow.bookings,
+        categories=uow.categories,
+        photos=uow.item_photos,
+    )
 
 
 def get_catalog_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> CatalogService:

@@ -577,7 +577,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       requestBody:
         required: true
         content:
@@ -607,12 +607,12 @@ paths:
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
         - name: photo_id
           in: path
           required: true
           schema:
-            $ref: "#/components/schemas/UUID"
+            type: integer
       responses:
         "204":
           description: Удалено
@@ -2148,13 +2148,11 @@ components:
       type: object
       properties:
         id:
-          $ref: "#/components/schemas/UUID"
+          type: integer
         url:
           type: string
         is_main:
           type: boolean
-        sort_order:
-          type: integer
 
     PhotoUpdate:
       type: object

@@ -151,6 +151,14 @@ class ItemUpdate(BaseModel):
     format: str | None = None
 
 
+class PhotoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    url: str
+    is_main: bool
+
+
 # ---------- Bookings (UC-3..5) ----------
 class BookingCreate(BaseModel):
     item_id: int

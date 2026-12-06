@@ -4,9 +4,9 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.domain.enums import DisputeStatus, ReportTarget
+from app.domain.enums import DisputeStatus, NotificationType, ReportTarget
 
 
 # ---------- Auth (UC-1) ----------
@@ -246,6 +246,26 @@ class NotificationOut(BaseModel):
     created_at: datetime
 
 
+class NotificationSettingsOut(BaseModel):
+    email_enabled: bool
+    push_enabled: bool
+    types: dict[str, bool]
+
+
+class NotificationSettingsUpdate(BaseModel):
+    email_enabled: bool = True
+    push_enabled: bool = True
+    types: dict[str, bool] = Field(default_factory=dict)
+
+    @field_validator("types")
+    @classmethod
+    def _known_types_only(cls, value: dict[str, bool]) -> dict[str, bool]:
+        unknown = set(value) - {type_.value for type_ in NotificationType}
+        if unknown:
+            raise ValueError(f"Unknown notification types: {', '.join(sorted(unknown))}")
+        return value
+
+
 # ---------- Reports / Disputes (UC-9, UC-10) ----------
 class ReportOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -316,7 +336,24 @@ class DisputeContextOut(BaseModel):
 
 class DisputeResolve(BaseModel):
     action: str = Field(pattern="^(refund|charge|dismiss)$")
-    comment: str
+    comment: str = Field(min_length=1)
+    ban_user: bool = False
+
+
+class DisputeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    booking_id: int | None
+    status: DisputeStatus
+    reason: str
+    resolution: str | None
+    created_at: datetime
+
+
+class ReportResolve(BaseModel):
+    action: str = Field(pattern="^(hide_item|delete_message|dismiss)$")
+    comment: str = Field(min_length=1)
     ban_user: bool = False
 
 

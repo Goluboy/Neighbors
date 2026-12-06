@@ -43,6 +43,29 @@ and `target_type`.
 `GET /admin/disputes/{id}` is moderator-only and returns booking dispute details, booking
 participants, item and photos, plus chat messages ordered oldest first. Missing disputes and
 content reports return `404`. The response omits phone numbers and private addresses.
+`POST /admin/disputes/{id}/resolve` requires moderator access and a JSON body `action`
+(`refund`, `charge`, `dismiss`), a non-empty `comment`, and optional `ban_user`.
+`refund` returns the held deposit to the renter and moves the booking to `returned`;
+`charge` moves the held deposit to the owner's balance and the booking to `cancelled`;
+`dismiss` returns the deposit and cancels the booking. The dispute becomes `resolved`
+for `refund`/`charge` and `dismissed` for `dismiss`. Both parties receive a notification.
+`ban_user` blocks the reported user under the same rules as `POST /admin/users/{id}/ban`.
+A missing or content report gives `404`; an already resolved dispute gives `409`.
+
+`GET /notifications/settings` returns `email_enabled`, `push_enabled`, and a `types` map with
+every notification type enabled by default. `PUT /notifications/settings` replaces the whole
+document: omitted flags default to `true`, and an unknown key inside `types` returns `422`.
+Settings apply to new events only.
+
+`POST /admin/reports/{id}/resolve` requires moderator access and a JSON body `action`
+(`hide_item`, `delete_message`, `dismiss`), a non-empty `comment`, and optional `ban_user`.
+`hide_item` blocks an item from the catalog, `delete_message` removes the message, and
+`dismiss` leaves the target unchanged. The report becomes `resolved` for the first two and
+`dismissed` for `dismiss`. An action that does not match the report target returns `409`;
+a missing or booking dispute gives `404`; an already resolved report gives `409`. The reporter
+receives a notification without details about actions against the other user. `ban_user`
+blocks the item owner, message sender, or reported user under the same rules as
+`POST /admin/users/{id}/ban`.
 `POST /wallet/top-up` adds a virtual deposit for a positive `amount` and returns the updated
 wallet (`total`, `held`, `available`). It does not process real payments.
 

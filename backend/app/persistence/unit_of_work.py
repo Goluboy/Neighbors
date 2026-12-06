@@ -13,6 +13,7 @@ from app.persistence.api.repositories.sqlalchemy_repositories import (
     SqlItemRepository,
     SqlMessageRepository,
     SqlNotificationRepository,
+    SqlNotificationSettingsRepository,
     SqlRefreshTokenRepository,
     SqlReviewRepository,
     SqlTransactionRepository,
@@ -36,6 +37,7 @@ class SqlAlchemyUnitOfWork:
         self.transactions = SqlTransactionRepository(session)
         self.disputes = SqlDisputeRepository(session)
         self.notifications = SqlNotificationRepository(session)
+        self.notification_settings = SqlNotificationSettingsRepository(session)
         self.refresh_tokens = SqlRefreshTokenRepository(session)
 
     def commit(self):

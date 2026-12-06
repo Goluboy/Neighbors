@@ -22,6 +22,7 @@ from app.domain.ports.repositories import (
     ItemRepository,
     MessageRepository,
     NotificationRepository,
+    NotificationSettingsRepository,
     RefreshTokenRepository,
     ReviewRepository,
     TransactionRepository,
@@ -376,6 +377,15 @@ class SqlNotificationRepository(BaseSqlRepo, NotificationRepository):
         return self.db.execute(stmt.values(is_read=True)).rowcount or 0
 
 
+class SqlNotificationSettingsRepository(BaseSqlRepo, NotificationSettingsRepository):
+    model = m.NotificationSettings
+
+    def get_by_user(self, user_id: int):
+        return self.db.scalar(
+            select(m.NotificationSettings).where(m.NotificationSettings.user_id == user_id)
+        )
+
+
 SQL_REPOSITORIES = {
     UserRepository: SqlUserRepository,
     WalletRepository: SqlWalletRepository,
@@ -387,4 +397,5 @@ SQL_REPOSITORIES = {
     TransactionRepository: SqlTransactionRepository,
     DisputeRepository: SqlDisputeRepository,
     NotificationRepository: SqlNotificationRepository,
+    NotificationSettingsRepository: SqlNotificationSettingsRepository,
 }

@@ -169,6 +169,11 @@ class NotificationRepository(Repository, ABC):
     def mark_read(self, user_id: int, ids: list[int] | None, all_: bool) -> int: ...
 
 
+class NotificationSettingsRepository(Repository, ABC):
+    @abstractmethod
+    def get_by_user(self, user_id: int) -> Any | None: ...
+
+
 # ---------------- внешние порты (adapters в infrastructure/) ----------------
 
 

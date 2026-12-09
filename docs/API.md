@@ -43,6 +43,29 @@ and `target_type`.
 `GET /admin/disputes/{id}` is moderator-only and returns booking dispute details, booking
 participants, item and photos, plus chat messages ordered oldest first. Missing disputes and
 content reports return `404`. The response omits phone numbers and private addresses.
+`POST /admin/disputes/{id}/resolve` requires moderator access and a JSON body `action`
+(`refund`, `charge`, `dismiss`), a non-empty `comment`, and optional `ban_user`.
+`refund` returns the held deposit to the renter and moves the booking to `returned`;
+`charge` moves the held deposit to the owner's balance and the booking to `cancelled`;
+`dismiss` returns the deposit and cancels the booking. The dispute becomes `resolved`
+for `refund`/`charge` and `dismissed` for `dismiss`. Both parties receive a notification.
+`ban_user` blocks the reported user under the same rules as `POST /admin/users/{id}/ban`.
+A missing or content report gives `404`; an already resolved dispute gives `409`.
+
+`GET /notifications/settings` returns `email_enabled`, `push_enabled`, and a `types` map with
+every notification type enabled by default. `PUT /notifications/settings` replaces the whole
+document: omitted flags default to `true`, and an unknown key inside `types` returns `422`.
+Settings apply to new events only.
+
+`POST /admin/reports/{id}/resolve` requires moderator access and a JSON body `action`
+(`hide_item`, `delete_message`, `dismiss`), a non-empty `comment`, and optional `ban_user`.
+`hide_item` blocks an item from the catalog, `delete_message` removes the message, and
+`dismiss` leaves the target unchanged. The report becomes `resolved` for the first two and
+`dismissed` for `dismiss`. An action that does not match the report target returns `409`;
+a missing or booking dispute gives `404`; an already resolved report gives `409`. The reporter
+receives a notification without details about actions against the other user. `ban_user`
+blocks the item owner, message sender, or reported user under the same rules as
+`POST /admin/users/{id}/ban`.
 `POST /wallet/top-up` adds a virtual deposit for a positive `amount` and returns the updated
 wallet (`total`, `held`, `available`). It does not process real payments.
 
@@ -61,6 +84,17 @@ blocked users' `403` responses. Repeated bans replace the reason; unban clears i
 параметр `status` фильтрует результат. `GET /items/{id}` также требует авторизацию:
 скрытое объявление доступно только владельцу, для остальных оно неотличимо от отсутствующего
 и отвечает `404`.
+
+`POST /items/{id}/photos` принимает multipart-поле `file` и необязательный `is_main`
+(по умолчанию `false`) и возвращает `201` с `id`, `url`, `is_main`. Доступен только владельцу
+вещи. Принимаются JPEG, PNG и WebP до 5 МБ; изображение поворачивается по EXIF и сжимается
+до длинной стороны 1600 px (JPEG/WebP — quality 85, PNG — с оптимизацией). Неверный тип,
+нечитаемый файл или превышение размера дают `422 INVALID_PHOTO`. Главным может быть только
+одно фото: новый `is_main=true` снимает флаг с предыдущего. Карточка вещи отдаёт это фото
+в `main_photo_url`.
+`DELETE /items/{id}/photos/{photo_id}` доступен только владельцу и возвращает `204`, удаляя
+запись и объект в хранилище. Удаление главного фото не назначает замену автоматически.
+Неизвестное фото — `404`, чужая вещь — `403`.
 
 Оценки по бронированию доступны только его участникам после возврата вещи. Каждая сторона может
 оставить одну оценку: `POST /bookings/{id}/reviews` отвечает `201`, повторная отправка — `409`.

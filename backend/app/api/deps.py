@@ -71,7 +71,13 @@ def get_profile_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> Profile
 
 
 def get_item_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ItemService:
-    return ItemService(uow=uow, items=uow.items, bookings=uow.bookings, categories=uow.categories)
+    return ItemService(
+        uow=uow,
+        items=uow.items,
+        bookings=uow.bookings,
+        categories=uow.categories,
+        photos=uow.item_photos,
+    )
 
 
 def get_catalog_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> CatalogService:
@@ -115,11 +121,25 @@ def get_wallet_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> WalletSe
 def get_notification_service(
     uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> NotificationService:
-    return NotificationService(uow=uow, notifications=uow.notifications)
+    return NotificationService(
+        uow=uow,
+        notifications=uow.notifications,
+        settings=uow.notification_settings,
+    )
 
 
 def get_admin_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> AdminService:
-    return AdminService(uow=uow, disputes=uow.disputes, users=uow.users)
+    return AdminService(
+        uow=uow,
+        disputes=uow.disputes,
+        users=uow.users,
+        bookings=uow.bookings,
+        items=uow.items,
+        messages=uow.messages,
+        wallets=uow.wallets,
+        transactions=uow.transactions,
+        notifications=uow.notifications,
+    )
 
 
 def get_report_service(uow: SqlAlchemyUnitOfWork = Depends(get_uow)) -> ReportService:

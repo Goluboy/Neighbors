@@ -9,9 +9,11 @@ from app.persistence.api.repositories.sqlalchemy_repositories import (
     SqlBookingRepository,
     SqlCategoryRepository,
     SqlDisputeRepository,
+    SqlItemPhotoRepository,
     SqlItemRepository,
     SqlMessageRepository,
     SqlNotificationRepository,
+    SqlNotificationSettingsRepository,
     SqlRefreshTokenRepository,
     SqlReviewRepository,
     SqlTransactionRepository,
@@ -27,6 +29,7 @@ class SqlAlchemyUnitOfWork:
         self.users = SqlUserRepository(session)
         self.wallets = SqlWalletRepository(session)
         self.items = SqlItemRepository(session)
+        self.item_photos = SqlItemPhotoRepository(session)
         self.bookings = SqlBookingRepository(session)
         self.categories = SqlCategoryRepository(session)
         self.messages = SqlMessageRepository(session)
@@ -34,6 +37,7 @@ class SqlAlchemyUnitOfWork:
         self.transactions = SqlTransactionRepository(session)
         self.disputes = SqlDisputeRepository(session)
         self.notifications = SqlNotificationRepository(session)
+        self.notification_settings = SqlNotificationSettingsRepository(session)
         self.refresh_tokens = SqlRefreshTokenRepository(session)
 
     def commit(self):

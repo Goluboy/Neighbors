@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_current_user, get_notification_service
-from app.api.schemas import NotificationOut
+from app.api.schemas import NotificationOut, NotificationSettingsOut, NotificationSettingsUpdate
 from app.domain.identity import CurrentUser
 from app.services.notification_service import NotificationService
 
@@ -31,11 +31,19 @@ def mark_read(
     service.mark_read(user.id, ids, all_)
 
 
-@router.get("/settings", openapi_extra={"x-implementation-status": "not_implemented"})
-def get_settings_endpoint(user: CurrentUser = Depends(get_current_user)):
-    raise NotImplementedError
+@router.get("/settings", response_model=NotificationSettingsOut)
+def get_settings_endpoint(
+    user: CurrentUser = Depends(get_current_user),
+    service: NotificationService = Depends(get_notification_service),
+):
+    return service.get_settings(user.id)
 
 
-@router.put("/settings", openapi_extra={"x-implementation-status": "not_implemented"})
-def update_settings(user: CurrentUser = Depends(get_current_user)):
-    raise NotImplementedError  # настройки применяются к новым событиям
+@router.put("/settings", response_model=NotificationSettingsOut)
+def update_settings(
+    data: NotificationSettingsUpdate,
+    user: CurrentUser = Depends(get_current_user),
+    service: NotificationService = Depends(get_notification_service),
+):
+    """Настройки применяются к новым событиям."""
+    return service.update_settings(user.id, data.model_dump())

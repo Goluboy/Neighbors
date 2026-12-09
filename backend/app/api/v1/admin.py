@@ -12,8 +12,10 @@ from app.api.schemas import (
     AdminCategoryOut,
     CategoryCreate,
     DisputeContextOut,
+    DisputeOut,
     DisputeResolve,
     ReportOut,
+    ReportResolve,
 )
 from app.domain.enums import DisputeStatus, ReportTarget
 from app.domain.identity import CurrentUser
@@ -62,16 +64,16 @@ def dispute_context(dispute_id: int, service: AdminService = Depends(get_admin_s
     }
 
 
-@router.post(
-    "/disputes/{dispute_id}/resolve",
-    openapi_extra={"x-implementation-status": "not_implemented"},
-)
+@router.post("/disputes/{dispute_id}/resolve", response_model=DisputeOut)
 def resolve_dispute(
-    dispute_id: int, data: DisputeResolve, mod: CurrentUser = Depends(require_moderator)
+    dispute_id: int,
+    data: DisputeResolve,
+    mod: CurrentUser = Depends(require_moderator),
+    service: AdminService = Depends(get_admin_service),
 ):
     """refund (разморозка в пользу арендатора) | charge (списание владельцу) | dismiss.
     Опционально ban_user. Из 'disputed' заказ выходит только решением модератора."""
-    raise NotImplementedError
+    return service.resolve_dispute(dispute_id, mod.id, data.action, data.comment, data.ban_user)
 
 
 # --- жалобы на контент (UC-10) ---
@@ -84,12 +86,15 @@ def list_reports(
     return service.list_for_moderation(status, target_type)
 
 
-@router.post(
-    "/reports/{report_id}/resolve",
-    openapi_extra={"x-implementation-status": "not_implemented"},
-)
-def resolve_report(report_id: int, action: str, comment: str = ""):
-    raise NotImplementedError  # hide_item | delete_message | dismiss | ban
+@router.post("/reports/{report_id}/resolve", response_model=ReportOut)
+def resolve_report(
+    report_id: int,
+    data: ReportResolve,
+    mod: CurrentUser = Depends(require_moderator),
+    service: AdminService = Depends(get_admin_service),
+):
+    """hide_item | delete_message | dismiss; опционально ban_user."""
+    return service.resolve_report(report_id, mod.id, data.action, data.comment, data.ban_user)
 
 
 # --- пользователи ---

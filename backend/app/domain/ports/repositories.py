@@ -75,6 +75,11 @@ class ItemRepository(Repository, ABC):
         Возвращает (rows, next_cursor). rows — кортежи (item, distance_m)."""
 
 
+class ItemPhotoRepository(Repository, ABC):
+    @abstractmethod
+    def list_by_item(self, item_id: int) -> Iterable: ...
+
+
 class BookingRepository(Repository, ABC):
     @abstractmethod
     def get_for_update(self, booking_id: int) -> Any | None: ...
@@ -162,6 +167,11 @@ class NotificationRepository(Repository, ABC):
 
     @abstractmethod
     def mark_read(self, user_id: int, ids: list[int] | None, all_: bool) -> int: ...
+
+
+class NotificationSettingsRepository(Repository, ABC):
+    @abstractmethod
+    def get_by_user(self, user_id: int) -> Any | None: ...
 
 
 # ---------------- внешние порты (adapters в infrastructure/) ----------------

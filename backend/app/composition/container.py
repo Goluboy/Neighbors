@@ -64,3 +64,10 @@ def get_file_storage():
     from app.infrastructure.storage_s3 import S3FileStorage  # лениво: boto3 не обязателен в тестах
 
     return S3FileStorage()
+
+
+@lru_cache
+def get_photo_processor():
+    from app.infrastructure.images import process_photo
+
+    return process_photo

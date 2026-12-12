@@ -1,0 +1,351 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+/* Полупрозрачный тёмный backdrop (макет: #172a22 opacity 28%). Клик — закрыть. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(23 42 34 / 0.28);
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  position: relative;
+  padding: 26px 32px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.close {
+  position: absolute;
+  top: 26px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.close:hover {
+  opacity: 0.85;
+}
+
+.subtitle {
+  margin: var(--space-md) 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.options {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+
+.section {
+  padding-bottom: var(--space-xl);
+  margin-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.sectionValue {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.sectionHint {
+  margin: var(--space-md) 0 0;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Слайдеры: трек 4px bg-border, заполнение accent, ручки 20px белые с бордером accent. */
+.slider {
+  position: relative;
+  height: 20px;
+  margin-top: var(--space-md);
+}
+
+.sliderTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--color-border);
+}
+
+.sliderFill {
+  position: absolute;
+  top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--color-accent);
+}
+
+.range {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: var(--color-white);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 10px;
+  background-color: var(--color-white);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.sliderCaptions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-sm);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Чекбоксы формата обмена. */
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  cursor: pointer;
+}
+
+.checkboxInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 4px; /* 20×20 чекбокс с радиусом 4 по макету — радиусного токена 4px нет */
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-white);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.checkboxInput:focus-visible + .checkbox {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.checkboxChecked {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.checkboxMark {
+  color: var(--color-white);
+}
+
+.checkboxLabels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkboxLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.checkboxHint {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+
+/* Поля Минимум/Максимум под двойными слайдерами. */
+.moneyInputs {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.moneyField {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 58px;
+  padding: 6px 11px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+}
+
+.moneyField:focus-within {
+  border-color: var(--color-accent);
+}
+
+.moneyFieldLabel {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+
+.moneyFieldValue {
+  border: none;
+  outline: none;
+  padding: 0;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: transparent;
+  width: 100%;
+}
+
+/* Убираем стрелки у number-инпутов. */
+.moneyFieldValue::-webkit-outer-spin-button,
+.moneyFieldValue::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.moneyFieldValue[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Кнопки внизу панели. */
+.footer {
+  display: flex;
+  gap: var(--space-md);
+  padding: 20px 32px;
+  border-top: 1px solid var(--color-border);
+}
+
+.reset {
+  width: 92px;
+  height: 48px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.reset:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.apply {
+  flex: 1;
+  height: 48px;
+  background-color: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.apply:hover {
+  opacity: 0.9;
+}
+
+/* Мобильная адаптация: панель во весь экран (макет 2005:3). */
+@media (max-width: 640px) {
+  .drawer {
+    width: 100%;
+  }
+}

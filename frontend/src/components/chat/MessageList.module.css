@@ -1,0 +1,79 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.empty {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xl) 0;
+}
+
+.emptyText {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.loadMore {
+  align-self: center;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-md);
+}
+
+.loadMore:hover {
+  text-decoration: underline;
+}
+
+.loadMore:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
+  text-decoration: none;
+}
+
+.row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.outgoing {
+  justify-content: flex-end;
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-md) var(--space-md) 5px;
+}
+
+.bubbleIncoming {
+  background: var(--color-bg-subtle);
+}
+
+.bubbleOutgoing {
+  background: var(--color-bg-soft);
+}
+
+.content {
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.time {
+  color: var(--color-text-secondary);
+  font-size: 10px; /* минимальный шаг шкалы (Micro) */
+  line-height: 1.45;
+  text-align: right;
+  margin: 0;
+}

@@ -1,0 +1,76 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.heading {
+  color: var(--color-text-primary);
+}
+
+.dateFields {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.dateField {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.dateLabel {
+  color: var(--color-text-secondary);
+}
+
+.dateInput {
+  border: none;
+  padding: 0;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: transparent;
+  width: 100%;
+}
+
+.dateInput:focus {
+  outline: none;
+}
+
+/* Видимый фокус с клавиатуры: подсветка карточки-обёртки. */
+.dateField:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+}
+
+.depositNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.errorText {
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.successText {
+  color: var(--color-accent);
+  margin: 0;
+}
+
+.submit {
+  height: 46px;
+  border-radius: var(--radius-md);
+  width: 100%;
+}

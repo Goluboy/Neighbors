@@ -1,0 +1,9 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--color-bg-soft);
+  color: var(--color-accent);
+  font-weight: 600; /* SemiBold 13 */
+  border-radius: var(--radius-pill);
+  padding: var(--space-sm) 14px; /* py 8 / px 14 — по брифу */
+}

@@ -1,0 +1,117 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl) var(--space-2xl) 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.loading {
+  color: var(--color-text-secondary);
+}
+
+.chatLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .chatLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  min-height: 560px;
+}
+
+/* Предупреждение о безопасности (макет 2026:35). */
+.safety {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.safetyIcon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.safetyText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.safetyTitle {
+  color: var(--color-accent);
+  margin: 0;
+}
+
+.safetyBody {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 300px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding-right: var(--space-xs);
+}
+
+.messagesLoading {
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: var(--space-xl) 0;
+}
+
+/* Кнопка «Повторить» при transient-ошибке загрузки сделки. */
+.retryButton {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  opacity: 0.9;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}

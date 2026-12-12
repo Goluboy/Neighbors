@@ -1,0 +1,244 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Intro: заголовок 36 SemiBold, подпись 15, справа бейдж района. */
+.intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.introTitle {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-sm);
+}
+
+.introSubtitle {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.neighborhoodBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 32px;
+  padding: 0 var(--space-md);
+  background-color: var(--color-bg-soft);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* Поиск + фильтры + чипы. */
+.controls {
+  margin-bottom: var(--space-xl);
+}
+
+.searchRow {
+  display: flex;
+  gap: var(--space-lg);
+  margin-bottom: 20px;
+}
+
+.searchRow > :first-child {
+  flex: 1;
+}
+
+.filtersButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 116px;
+  height: 52px;
+  flex-shrink: 0;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.filtersButton:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.chipsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.radiusLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.radiusLabel svg {
+  color: var(--color-neutral-muted);
+}
+
+/* Заголовок результатов + декоративная сортировка. */
+.resultsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.resultsTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Сетка карточек: 4 колонки по 282 в сетке 1200; gap 28/24; адаптив 3/2/1. */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px var(--space-xl);
+}
+
+/* Пагинация. */
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-2xl);
+}
+
+.loadMore {
+  width: 208px;
+  height: 44px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.loadMore:hover:not(:disabled) {
+  background-color: var(--color-bg-subtle);
+}
+
+.loadMore:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.shownCount {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* Ошибка загрузки. */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-2xl) 0;
+  text-align: center;
+}
+
+.errorText {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.retryButton {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  opacity: 0.9;
+}
+
+/* Community footer. */
+.community {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Адаптив (макет 2005:3): карточка во всю ширину, 1–2 колонки. */
+@media (max-width: 1024px) {
+  .introTitle {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  .intro {
+    flex-direction: column;
+  }
+
+  .introTitle {
+    font-size: 26px;
+  }
+
+  .searchRow {
+    flex-direction: column;
+  }
+
+  .filtersButton {
+    width: 100%;
+  }
+
+  .grid {
+    gap: var(--space-lg);
+  }
+
+  .community {
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+}

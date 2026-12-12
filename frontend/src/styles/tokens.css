@@ -1,0 +1,34 @@
+/* Design tokens from Figma Style Guide (4022:10) — source of truth. */
+
+:root {
+  /* Colors */
+  --color-white: #ffffff;
+  --color-bg-page: #fcfdfb;
+  --color-bg-subtle: #f6f8f4;
+  --color-bg-soft: #f0f4ed;
+  --color-border: #e0e6df;
+  --color-neutral-muted: #929292;
+  --color-text-secondary: #6b756f;
+  --color-text-primary: #172a22;
+  --color-accent: #24654f;
+  --color-accent-hover: #1d5341; /* затемнённый accent для hover */
+  --color-accent-ring: rgba(36, 101, 79, 0.2); /* focus-ring accent */
+  --color-danger: #b3261e;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 18px;
+
+  /* Typography (Inter) */
+  --font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}

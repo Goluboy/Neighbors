@@ -1,0 +1,195 @@
+/* Шапка приложения по макету 2005:8: высота 80, белая, бордер снизу. */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
+  height: 80px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: none;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-right: var(--space-xl);
+}
+
+/* Location selector: пин + город + шеврон, клик без действия (заглушка). */
+.location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+.locationCity {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.iconMuted {
+  color: var(--color-neutral-muted);
+  flex-shrink: 0;
+}
+
+/* Табы: иконка 20 + текст 14; активный — accent, подчёркивание 3px внизу хедера. */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xl);
+  margin: 0 auto;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 29px 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--color-accent);
+}
+
+.tab.active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--color-accent);
+}
+
+.tabIcon {
+  flex-shrink: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-left: auto;
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.bell:hover {
+  background: var(--color-bg-subtle);
+}
+
+/* Красная точка непрочитанных: 6px, у верхнего края колокольчика. */
+.unreadDot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--color-danger);
+}
+
+/* Аватар-круг 40 на bg-soft с иконкой пользователя. */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background-color: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  flex-shrink: 0;
+}
+
+.avatarIcon {
+  width: 20px;
+  height: 20px;
+}
+
+/* CTA: accent, h 40, radius 8, plus + текст Medium 14. */
+.shareButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 40px;
+  padding: 0 var(--space-lg);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shareButton:hover {
+  opacity: 0.9;
+}
+
+.shareIcon {
+  flex-shrink: 0;
+}
+
+/* Мобильная адаптация: часть элементов скрывается, остаётся лого + действия. */
+@media (max-width: 768px) {
+  .nav {
+    gap: var(--space-md);
+    padding: 0 var(--space-lg);
+    height: 64px;
+  }
+
+  .logo {
+    margin-right: 0;
+  }
+
+  .location,
+  .tabs {
+    display: none;
+  }
+
+  .actions {
+    gap: var(--space-sm);
+  }
+
+  .shareButton {
+    height: 36px;
+    padding: 0 var(--space-md);
+  }
+}

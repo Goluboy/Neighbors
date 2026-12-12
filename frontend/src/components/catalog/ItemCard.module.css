@@ -1,0 +1,164 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 282px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.photo {
+  position: relative;
+  height: 212px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-neutral-muted);
+  overflow: hidden;
+}
+
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-white);
+  opacity: 0.7;
+}
+
+/* Чип формата поверх фото слева сверху. */
+.formatChip {
+  position: absolute;
+  top: var(--space-md);
+  left: var(--space-md);
+  padding: 5px 10px;
+  background-color: var(--color-white);
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Сердечко — декоративное, без действия (избранного в контракте нет). */
+.heart {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background-color: var(--color-white);
+  color: var(--color-text-primary);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  height: 94px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.distance {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.distance svg {
+  color: var(--color-neutral-muted);
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--color-border);
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.terms {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.price {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.deposit {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Скелетон: пульсирующие серые блоки по размеру карточки. */
+.skeletonPhoto {
+  background-color: var(--color-bg-soft);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeletonLine {
+  background-color: var(--color-bg-soft);
+  border-radius: 4px; /* скелетон-линия с радиусом 4 — радиусного токена 4px нет */
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeletonTitle {
+  width: 70%;
+  height: 16px;
+}
+
+.skeletonDistance {
+  width: 30%;
+  height: 12px;
+  margin-top: var(--space-sm);
+}
+
+.skeletonTerms {
+  width: 55%;
+  height: 14px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Адаптив: на узких экранах карточка во всю ширину. */
+@media (max-width: 640px) {
+  .card {
+    width: 100%;
+  }
+
+  .photo {
+    height: 220px;
+  }
+}

@@ -1,0 +1,229 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-2xl) var(--space-2xl) 64px;
+}
+
+/* Заголовок + CTA «Поделиться вещью». */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.heading {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* Primary-кнопка-ссылка (pill 18, accent) — как .primary у Button. */
+.shareButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shareButton:hover {
+  background-color: var(--color-accent-hover);
+}
+
+/* Табы статусов. */
+.tabs {
+  display: inline-flex;
+  gap: var(--space-sm);
+  align-self: flex-start;
+  padding: var(--space-xs);
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  padding: var(--space-sm) 14px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-text-primary);
+}
+
+.tabActive {
+  background-color: var(--color-white);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(23, 42, 34, 0.08);
+}
+
+/* Список карточек. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.card {
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.photo {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-neutral-muted);
+}
+
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.titleLink {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+}
+
+.statusBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.statusActive {
+  background-color: var(--color-bg-soft);
+  color: var(--color-accent);
+}
+
+.statusHidden {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+
+.action {
+  padding: var(--space-sm) 14px;
+}
+
+/* Скелетон. */
+.skeletonPhoto {
+  background-color: var(--color-bg-subtle);
+}
+
+.skeletonLine {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-subtle);
+}
+
+.skeletonTitle {
+  width: 40%;
+}
+
+.skeletonActions {
+  width: 70%;
+  margin-top: auto;
+}
+
+/* Empty state: карточная подложка поверх общего EmptyState. */
+.emptyCard {
+  padding: var(--space-2xl);
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-lg);
+}
+
+/* Ошибка загрузки / действия. */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.errorText {
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.retryButton {
+  align-self: center;
+  padding: var(--space-sm) 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  background-color: var(--color-bg-subtle);
+}

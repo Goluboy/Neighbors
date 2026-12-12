@@ -1,0 +1,165 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-2xl) var(--space-2xl) 64px;
+  max-width: 720px;
+}
+
+.heading {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.loading {
+  color: var(--color-text-secondary);
+}
+
+/* Ошибка загрузки профиля (как в CatalogPage). */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-2xl) 0;
+  text-align: center;
+}
+
+.retryButton {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  opacity: 0.9;
+}
+
+/* Шапка профиля: аватар, имя, телефон, рейтинг, «Редактировать». */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.avatarLarge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--color-bg-soft);
+  color: var(--color-neutral-muted);
+  object-fit: cover;
+}
+
+.subline {
+  color: var(--color-text-secondary);
+}
+
+.dot {
+  margin: 0 var(--space-sm);
+}
+
+.headAction {
+  margin-left: auto;
+}
+
+/* Секции просмотра. */
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.sectionLabel {
+  color: var(--color-text-secondary);
+}
+
+.sectionText {
+  color: var(--color-text-primary);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+}
+
+/* Форма редактирования. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.avatarRow {
+  display: flex;
+}
+
+.avatarUpload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-neutral-muted);
+  opacity: 0.7;
+}
+
+.avatarUploadNote {
+  color: var(--color-text-secondary);
+}
+
+.textarea {
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--color-text-primary);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  resize: vertical;
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.errorText {
+  color: var(--color-danger);
+  margin: 0;
+}

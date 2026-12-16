@@ -32,6 +32,15 @@
   margin: 0;
 }
 
+.modeSwitch {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.modeSwitch > button {
+  flex: 1;
+}
+
 .form {
   display: flex;
   flex-direction: column;

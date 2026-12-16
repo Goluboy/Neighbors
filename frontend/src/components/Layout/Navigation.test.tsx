@@ -17,9 +17,9 @@ vi.mock('../../api/endpoints', async (importOriginal) => {
 
 const mockedUsersMe = usersApi.me as unknown as Mock
 
-const PROFILE_WITHOUT_CITY: Pick<UserProfile, 'location'> = { location: null }
-const PROFILE_WITH_CITY: Pick<UserProfile, 'location'> = {
-  location: { lat: 56.8389, lon: 60.6057, address_text: 'г. Верхняя Пышма, ул. Ленина, 1' },
+const PROFILE_WITHOUT_CITY: Pick<UserProfile, 'address_text'> = { address_text: null }
+const PROFILE_WITH_CITY: Pick<UserProfile, 'address_text'> = {
+  address_text: 'г. Верхняя Пышма, ул. Ленина, 1',
 }
 
 function renderNavigation(initialPath = '/catalog', props: { unreadCount?: number } = {}) {

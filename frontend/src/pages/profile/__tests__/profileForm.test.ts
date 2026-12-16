@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildLocationUpdate,
   buildUserUpdate,
+  DEFAULT_LOCATION,
   validateLocationForm,
   validateProfileForm,
 } from '../profileForm'
@@ -30,10 +32,29 @@ describe('валидация формы локации', () => {
 })
 
 describe('buildUserUpdate', () => {
-  it('отправляет name и bio (UserUpdate по openapi)', () => {
+  it('отправляет name и bio', () => {
     expect(buildUserUpdate({ name: ' Анна ', bio: 'Люблю кататься' })).toEqual({
       name: 'Анна',
       bio: 'Люблю кататься',
+    })
+  })
+})
+
+describe('buildLocationUpdate', () => {
+  it('использует плоские координаты профиля, когда они заданы', () => {
+    expect(
+      buildLocationUpdate(
+        { addressText: ' г. Екатеринбург, ул. Мира, 5 ' },
+        { latitude: 56.85, longitude: 60.61 },
+      ),
+    ).toEqual({ lat: 56.85, lon: 60.61, address_text: 'г. Екатеринбург, ул. Мира, 5' })
+  })
+
+  it('без координат в профиле подставляет координаты по умолчанию', () => {
+    expect(buildLocationUpdate({ addressText: 'Екатеринбург' }, null)).toEqual({
+      lat: DEFAULT_LOCATION.lat,
+      lon: DEFAULT_LOCATION.lon,
+      address_text: 'Екатеринбург',
     })
   })
 })

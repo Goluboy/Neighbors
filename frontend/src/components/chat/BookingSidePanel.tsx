@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { BookingAction, BookingDetails, BookingIssueType, BookingRole } from '../../api/types'
+import type {
+  BookingAction,
+  BookingDetails,
+  BookingIssueType,
+  BookingRole,
+  UUID,
+} from '../../api/types'
 import { formatBookingDates, formatBookingStatus, formatDeposit } from '../../utils/format'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
@@ -35,15 +41,22 @@ export default function BookingSidePanel({
   const [pendingAction, setPendingAction] = useState<BookingAction | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [showReportForm, setShowReportForm] = useState(false)
+  const [returnRequestedFor, setReturnRequestedFor] = useState<UUID | null>(null)
 
   const actions = availableBookingActions(role, booking.status)
   const counterparty = role === 'renter' ? booking.owner : booking.renter
+  // initiate-return на бэкенде только уведомляет владельца и оставляет статус rented.
+  const returnRequested =
+    role === 'renter' && booking.status === 'rented' && returnRequestedFor === booking.id
 
   async function handleAction(action: BookingAction) {
     setPendingAction(action)
     setActionError(null)
     try {
       await onAction(action)
+      if (action === 'initiate-return') {
+        setReturnRequestedFor(booking.id)
+      }
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Не удалось выполнить действие')
     } finally {
@@ -62,7 +75,9 @@ export default function BookingSidePanel({
           )}
           <span className={styles.itemInfo}>
             <span className={`h-title ${styles.itemTitle}`}>{booking.item.title}</span>
-            <span className={`h-caption ${styles.counterparty}`}>{counterparty.name}</span>
+            <span className={`h-caption ${styles.counterparty}`}>
+              {counterparty.name ?? 'Сосед'}
+            </span>
           </span>
         </Link>
         <Badge className={styles.status}>{formatBookingStatus(booking.status)}</Badge>
@@ -86,6 +101,11 @@ export default function BookingSidePanel({
           onSubmit={onReportIssue}
           onCancel={() => setShowReportForm(false)}
         />
+      ) : returnRequested ? (
+        <p role="status" className={`h-body-small ${styles.returnNote}`}>
+          Запрос на возврат отправлен владельцу. Статус изменится на «Завершено», когда владелец
+          подтвердит получение вещи.
+        </p>
       ) : (
         actions.length > 0 && (
           <div className={styles.actions}>

@@ -115,6 +115,14 @@
   text-decoration: underline;
 }
 
+.returnNote {
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
 .error {
   color: var(--color-danger);
   margin: 0;

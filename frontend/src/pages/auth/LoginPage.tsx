@@ -4,33 +4,55 @@ import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/AuthContext'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
-import { parseRuPhone } from '../../utils/phone'
 import AuthShell from './AuthShell'
 import styles from './LoginPage.module.css'
 
-const NETWORK_ERROR = 'Не удалось отправить код. Попробуйте позже.'
+const NETWORK_ERROR = 'Не удалось выполнить запрос. Попробуйте позже.'
 
-/** Экран Log in (Figma 2026:2): телефон + SMS-код, без пароля. */
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+}
+
+/** Экран входа и регистрации по email и паролю (UC-1). */
 export default function LoginPage() {
-  const { sendCode } = useAuth()
+  const { login, sendCode } = useAuth()
   const navigate = useNavigate()
-  const [rawPhone, setRawPhone] = useState('')
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
   const [apiError, setApiError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const phone = parseRuPhone(rawPhone)
-  const showValidationError = rawPhone.trim() !== '' && phone === null
+  const normalizedEmail = email.trim().toLowerCase()
+  const emailValid = isValidEmail(normalizedEmail)
+  const showEmailError = email.trim() !== '' && !emailValid
+  const passwordValid = mode === 'login' ? password.length > 0 : password.length >= 8
+  const showPasswordError = mode === 'register' && password !== '' && password.length < 8
+  const canSubmit = emailValid && passwordValid && !isSubmitting
+
+  function switchMode(nextMode: 'login' | 'register') {
+    setMode(nextMode)
+    setApiError(null)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (phone === null || isSubmitting) {
+    if (!canSubmit) {
       return
     }
     setApiError(null)
     setIsSubmitting(true)
     try {
-      await sendCode(phone)
-      navigate('/verify', { state: { phone } })
+      if (mode === 'login') {
+        await login(normalizedEmail, password)
+        navigate('/catalog', { replace: true })
+      } else {
+        await sendCode(normalizedEmail)
+        navigate('/verify', {
+          state: { email: normalizedEmail, password, name: name.trim() || undefined },
+        })
+      }
     } catch (error) {
       setApiError(error instanceof ApiError ? error.message : NETWORK_ERROR)
     } finally {
@@ -42,24 +64,65 @@ export default function LoginPage() {
     <AuthShell>
       <section className={styles.card}>
         <div className={styles.heading}>
-          <h1 className={styles.title}>Войти</h1>
+          <h1 className={styles.title}>{mode === 'login' ? 'Войти' : 'Регистрация'}</h1>
           <p className={styles.subtitle}>Соседство начинается с одного сообщения.</p>
         </div>
 
+        <div className={styles.modeSwitch}>
+          <Button
+            type="button"
+            variant={mode === 'login' ? 'primary' : 'secondary'}
+            onClick={() => switchMode('login')}
+          >
+            Вход
+          </Button>
+          <Button
+            type="button"
+            variant={mode === 'register' ? 'primary' : 'secondary'}
+            onClick={() => switchMode('register')}
+          >
+            Регистрация
+          </Button>
+        </div>
+
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          {mode === 'register' && (
+            <Input
+              label="Имя"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Как вас зовут"
+              className={styles.phoneInput}
+              autoComplete="name"
+            />
+          )}
           <Input
-            label="Телефон"
-            value={rawPhone}
-            onChange={(event) => setRawPhone(event.target.value)}
-            placeholder="Введите телефон"
+            label="Email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Введите email"
             className={styles.phoneInput}
-            inputMode="tel"
-            autoComplete="tel"
+            autoComplete="email"
             autoFocus
           />
-          {showValidationError && (
+          {showEmailError && (
             <p className={styles.error} role="alert">
-              Введите корректный российский телефон, например +7 912 345-67-89
+              Введите корректный email, например neighbor@example.com
+            </p>
+          )}
+          <Input
+            label="Пароль"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder={mode === 'register' ? 'Минимум 8 символов' : 'Введите пароль'}
+            className={styles.phoneInput}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          />
+          {showPasswordError && (
+            <p className={styles.error} role="alert">
+              Пароль должен быть не короче 8 символов
             </p>
           )}
           {apiError !== null && (
@@ -67,13 +130,15 @@ export default function LoginPage() {
               {apiError}
             </p>
           )}
-          <Button type="submit" className={styles.submit} disabled={phone === null || isSubmitting}>
-            {isSubmitting ? 'Отправляем…' : 'Получить код'}
+          <Button type="submit" className={styles.submit} disabled={!canSubmit}>
+            {isSubmitting ? 'Подождите…' : mode === 'login' ? 'Войти' : 'Получить код'}
           </Button>
         </form>
 
         <p className={styles.caption}>
-          Пароль не нужен. Мы пришлём SMS с кодом из четырёх цифр.
+          {mode === 'login'
+            ? 'Войдите по email и паролю или переключитесь на регистрацию.'
+            : 'Мы отправим код подтверждения на email.'}
         </p>
       </section>
     </AuthShell>

@@ -1,12 +1,9 @@
 /**
- * TS-типы по контракту API (docs/API.md, docs/openapi.yaml).
- *
- * Расхождения с openapi.yaml, зафиксированные договорённостями (brief.md):
- * - Auth — телефонный (POST /auth/phone/send-code, /auth/phone/verify), а не парольный;
- *   TokenResponse содержит is_new_user и user: UserPublic (так отвечает текущий бэкенд).
+ * TS-типы под фактические Pydantic-схемы бэкенда (backend/app/api/schemas.py).
+ * Идентификаторы на бэкенде целочисленные; string допускается для параметров маршрута.
  */
 
-export type UUID = string
+export type UUID = number | string
 /** Дата-время в формате RFC 3339. */
 export type ISODateTime = string
 
@@ -15,12 +12,12 @@ export type ISODateTime = string
 /** Публичные данные пользователя (GET /users/{id}/public, владелец в ItemDetails/CatalogItem). */
 export interface UserPublic {
   id: UUID
-  name: string
+  name: string | null
   avatar_url: string | null
-  rating: number
+  rating: number | null
   reviews_count: number
   /** Дистанция до пользователя (в витрине каталога); null — неизвестна. */
-  distance_m: number | null
+  distance_m?: number | null
 }
 
 export interface Location {
@@ -40,16 +37,20 @@ export type UserStatus = 'active' | 'blocked'
 /** Профиль текущего пользователя (GET /users/me). */
 export interface UserProfile {
   id: UUID
-  phone: string
-  name: string
-  avatar_url: string | null
+  email: string
+  phone: string | null
+  name: string | null
   bio: string | null
-  rating: number
-  reviews_count: number
-  location: Location | null
-  wallet: Wallet
+  latitude: number | null
+  longitude: number | null
+  address_text: string | null
+  role: string
   status: UserStatus
-  created_at: ISODateTime
+  wallet_total: number
+  wallet_held: number
+  rating: number | null
+  reviews_count: number
+  avatar_url?: string | null
 }
 
 export interface UserUpdate {
@@ -82,8 +83,8 @@ export interface Category {
   slug: string
   description: string | null
   icon_url: string | null
-  is_active: boolean
-  sort_order: number
+  is_active?: boolean
+  sort_order?: number
 }
 
 // ---------- Объявления ----------
@@ -97,29 +98,25 @@ export interface Photo {
   id: UUID
   url: string
   is_main: boolean
-  sort_order: number
+  sort_order?: number
 }
 
 export interface Item {
   id: UUID
-  owner_id: UUID
-  category_id: UUID
   title: string
-  description: string
+  description: string | null
+  category: Category
   deposit_amount: number
-  deal_type: RentalFormat
-  /** Заполняется только при deal_type = money. */
-  price_per_day: number | null
+  /** Бэкенд принимает format при создании, но в ItemOut его пока не возвращает. */
+  format?: RentalFormat
   status: ItemStatus
+  owner: UserPublic
   main_photo_url: string | null
-  created_at: ISODateTime
+  distance_m?: number | null
 }
 
 export interface ItemDetails extends Item {
-  owner: UserPublic
-  category: Category
-  photos: Photo[]
-  distance_m: number | null
+  photos?: Photo[]
 }
 
 /** Параметры GET /items/me (по docs/openapi.yaml: status, cursor, limit). */
@@ -139,18 +136,15 @@ export interface ItemCreate {
   description: string
   category_id: UUID
   deposit_amount: number
-  deal_type: RentalFormat
-  /** Обязательно при deal_type = money. */
-  price_per_day?: number
-  photo_ids?: UUID[]
+  format: RentalFormat
 }
 
 export interface ItemUpdate {
   title?: string
   description?: string
+  category_id?: UUID
   deposit_amount?: number
-  deal_type?: RentalFormat
-  price_per_day?: number
+  format?: RentalFormat
 }
 
 // ---------- Каталог ----------
@@ -169,11 +163,13 @@ export interface CatalogMeta {
   mode: CatalogMode
   /** Сколько всего вещей в радиусе (если бэк отдаёт). */
   total_in_radius?: number
+  /** Бэкенд возвращает курсор следующей страницы внутри meta. */
+  next_cursor?: string | null
 }
 
 export interface CatalogResponse {
   items: CatalogItem[]
-  next_cursor: string | null
+  next_cursor?: string | null
   meta: CatalogMeta
 }
 
@@ -194,7 +190,7 @@ export interface CatalogQuery {
   mode?: CatalogMode
   sort?: CatalogSort
   /** Формат сделки — одиночный (мультивыбор форматов фильтруется на клиенте). */
-  deal_type?: RentalFormat
+  format?: RentalFormat
   /** Максимальный размер залога. */
   deposit_max?: number
   available_from?: ISODateTime
@@ -220,19 +216,21 @@ export interface Booking {
   id: UUID
   item_id: UUID
   renter_id: UUID
-  owner_id: UUID
+  /** Бэкенд не возвращает owner_id в BookingOut; владелец определяется по item.owner.id. */
+  owner_id?: UUID
   status: BookingStatus
   deposit_held_amount: number
-  start_date: ISODateTime
-  end_date: ISODateTime
+  start_date: ISODateTime | null
+  end_date: ISODateTime | null
   created_at: ISODateTime
 }
 
+/** Собирается на фронтенде из GET /bookings/{id}, GET /items/{id} и GET /users/{id}/public. */
 export interface BookingDetails extends Booking {
   item: ItemDetails
   renter: UserPublic
   owner: UserPublic
-  reviews: Review[]
+  reviews?: Review[]
 }
 
 export interface BookingCreate {

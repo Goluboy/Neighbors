@@ -17,8 +17,9 @@ interface AuthContextValue {
   isAuthenticated: boolean
   /** Идёт начальная загрузка профиля по сохранённому токену. */
   isLoading: boolean
-  login: (phone: string, code: string) => Promise<void>
-  sendCode: (phone: string) => Promise<void>
+  login: (email: string, password: string) => Promise<void>
+  register: (email: string, code: string, password: string, name?: string) => Promise<void>
+  sendCode: (email: string) => Promise<void>
   logout: () => void
 }
 
@@ -28,10 +29,9 @@ function profileAsUser(profile: UserProfile): UserPublic {
   return {
     id: profile.id,
     name: profile.name,
-    avatar_url: profile.avatar_url,
+    avatar_url: profile.avatar_url ?? null,
     rating: profile.rating,
     reviews_count: profile.reviews_count,
-    distance_m: null,
   }
 }
 
@@ -65,23 +65,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = useCallback(async (phone: string, code: string) => {
-    if (isMockAuth()) {
-      const tokens = mockLogin(phone, code)
-      setTokens(tokens.access_token, tokens.refresh_token)
-      setUser(tokens.user)
-      return
-    }
-    const tokens: TokenResponse = await authApi.verify(phone, code)
+  const applyTokens = useCallback((tokens: TokenResponse) => {
     setTokens(tokens.access_token, tokens.refresh_token)
     setUser(tokens.user)
   }, [])
 
-  const sendCode = useCallback(async (phone: string) => {
+  const login = useCallback(
+    async (email: string, password: string) => {
+      if (isMockAuth()) {
+        applyTokens(mockLogin(email, password))
+        return
+      }
+      applyTokens(await authApi.login(email, password))
+    },
+    [applyTokens],
+  )
+
+  const register = useCallback(
+    async (email: string, code: string, password: string, name?: string) => {
+      if (isMockAuth()) {
+        applyTokens(mockLogin(email, code))
+        return
+      }
+      applyTokens(await authApi.register(email, code, password, name))
+    },
+    [applyTokens],
+  )
+
+  const sendCode = useCallback(async (email: string) => {
     if (isMockAuth()) {
       return
     }
-    await authApi.sendCode(phone)
+    await authApi.sendCode(email)
   }, [])
 
   const logout = useCallback(() => {
@@ -95,10 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: user !== null,
       isLoading,
       login,
+      register,
       sendCode,
       logout,
     }),
-    [user, isLoading, login, sendCode, logout],
+    [user, isLoading, login, register, sendCode, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

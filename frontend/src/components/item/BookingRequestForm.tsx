@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { bookingsApi } from '../../api/endpoints'
 import { ApiError } from '../../api/errors'
+import type { UUID } from '../../api/types'
 import Button from '../ui/Button'
 import { InfoIcon } from '../icons'
 import { buildBookingCreate, validateBookingDates } from './bookingForm'
 import styles from './BookingRequestForm.module.css'
 
 interface BookingRequestFormProps {
-  itemId: string
+  itemId: UUID
   depositAmount: number
 }
 

@@ -1,12 +1,12 @@
 import { Fragment } from 'react'
-import type { Message } from '../../api/types'
+import type { Message, UUID } from '../../api/types'
 import { formatMessageTime } from '../../utils/format'
 import styles from './MessageList.module.css'
 
 interface MessageListProps {
   messages: Message[]
   /** id текущего пользователя — его сообщения считаются исходящими. */
-  currentUserId: string
+  currentUserId: UUID
   /** Есть более новые страницы истории (кнопка «Показать ещё»). */
   hasMore: boolean
   isLoadingMore: boolean

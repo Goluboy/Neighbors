@@ -84,7 +84,7 @@ describe('ChatsPage — список бронирований-чатов', () =>
   it('показывает брони в роли арендатора и владельца с вещью и контрагентом', async () => {
     mockedMine.mockImplementation(async ({ as_role }: { as_role?: string }) => {
       if (as_role === 'owner') {
-        return [makeBooking({ id: 'booking-2', renter_id: 'user-2', owner_id: 'user-2', item_id: 'item-2', status: 'rented' })]
+        return [makeBooking({ id: 'booking-2', renter_id: 'user-2', item_id: 'item-2', status: 'rented' })]
       }
       return [makeBooking({ id: 'booking-1', item_id: 'item-1', status: 'pending' })]
     })
@@ -92,6 +92,7 @@ describe('ChatsPage — список бронирований-чатов', () =>
       id,
       title: id === 'item-1' ? 'Шуруповёрт' : 'Проектор',
       main_photo_url: null,
+      owner: { id: id === 'item-1' ? 'owner-1' : 'user-2' },
     }))
     mockedGetPublic.mockImplementation(async (id: string) => ({
       id,

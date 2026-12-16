@@ -1,9 +1,9 @@
 /**
  * Чистая логика формы профиля: валидация и сборка тел PATCH /users/me
- * и PUT /users/me/location по контракту (docs/openapi.yaml).
+ * и PUT /users/me/location по схемам бэкенда.
  * Аватар (avatar_url) не редактируется — file-upload в контракте отсутствует.
  */
-import type { Location, LocationUpdate, UserUpdate } from '../../api/types'
+import type { LocationUpdate, UserProfile, UserUpdate } from '../../api/types'
 
 export interface ProfileFormValues {
   name: string
@@ -55,11 +55,11 @@ export const DEFAULT_LOCATION: { lat: number; lon: number } = { lat: 56.8389, lo
  */
 export function buildLocationUpdate(
   values: LocationFormValues,
-  current: Location | null,
+  current: Pick<UserProfile, 'latitude' | 'longitude'> | null,
 ): LocationUpdate {
   return {
-    lat: current?.lat ?? DEFAULT_LOCATION.lat,
-    lon: current?.lon ?? DEFAULT_LOCATION.lon,
+    lat: current?.latitude ?? DEFAULT_LOCATION.lat,
+    lon: current?.longitude ?? DEFAULT_LOCATION.lon,
     address_text: values.addressText.trim(),
   }
 }

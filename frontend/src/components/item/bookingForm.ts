@@ -1,4 +1,4 @@
-import type { BookingCreate } from '../../api/types'
+import type { BookingCreate, UUID } from '../../api/types'
 
 export interface BookingDates {
   /** 'YYYY-MM-DD' из input type=date. */
@@ -24,7 +24,7 @@ export function validateBookingDates({ startDate, endDate }: BookingDates): Book
 }
 
 /** Тело POST /bookings: даты → RFC 3339 (начало — полночь, конец — конец дня, UTC). */
-export function buildBookingCreate(itemId: string, startDate: string, endDate: string): BookingCreate {
+export function buildBookingCreate(itemId: UUID, startDate: string, endDate: string): BookingCreate {
   return {
     item_id: itemId,
     start_date: `${startDate}T00:00:00Z`,

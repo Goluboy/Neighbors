@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import type { Message } from '../api/types'
+import type { Message, UUID } from '../api/types'
 import { chatApi } from '../api/endpoints'
 import { useAuth } from '../auth/AuthContext'
+import { extractListItems } from '../utils/listResponse'
 
 const PAGE_SIZE = 50
 /** Защита от бесконечной докачки на длинных историях. */
@@ -14,7 +15,7 @@ const MAX_AUTO_PAGES = 10
  * позже заменяется на WebSocket без переделки UI: наружу — messages, status flags,
  * fetchNextPage (подгрузка истории) и sendMessage (мутация + инвалидация).
  */
-export function useBookingMessages(bookingId: string) {
+export function useBookingMessages(bookingId: UUID) {
   const queryClient = useQueryClient()
   const { user } = useAuth()
 
@@ -26,12 +27,14 @@ export function useBookingMessages(bookingId: string) {
         limit: PAGE_SIZE,
       }),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    getNextPageParam: (lastPage) =>
+      Array.isArray(lastPage) ? undefined : (lastPage.next_cursor ?? undefined),
     refetchInterval: 5_000,
     enabled: bookingId !== '',
   })
 
-  const messages: Message[] = query.data?.pages.flatMap((page) => page.items) ?? []
+  const messages: Message[] =
+    query.data?.pages.flatMap((page) => extractListItems<Message>(page)) ?? []
   const lastMessage = messages.length > 0 ? messages[messages.length - 1] : undefined
 
   // Долистываем историю вперёд по next_cursor до последних сообщений
@@ -47,7 +50,7 @@ export function useBookingMessages(bookingId: string) {
   }, [query])
 
   // Отмечаем чужие сообщения прочитанными (until_message_id — последнее).
-  const markedRef = useRef<string | null>(null)
+  const markedRef = useRef<UUID | null>(null)
   useEffect(() => {
     if (
       lastMessage !== undefined &&

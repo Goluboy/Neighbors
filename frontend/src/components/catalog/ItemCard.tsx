@@ -25,7 +25,8 @@ interface ItemCardProps {
 
 /** Карточка вещи каталога (макет 2005:2): фото 212, чип формата, title, дистанция, цена/залог. */
 export default function ItemCard({ item }: ItemCardProps) {
-  const distance = formatDistance(item.distance_m)
+  const distance = formatDistance(item.distance_m ?? null)
+  const format = item.format ?? 'free'
   return (
     <Link to={`/items/${item.id}`} className={styles.card}>
       <div className={styles.photo}>
@@ -36,7 +37,7 @@ export default function ItemCard({ item }: ItemCardProps) {
             <BoxIcon size={32} />
           </div>
         )}
-        <span className={styles.formatChip}>{formatDealBadge(item.deal_type)}</span>
+        <span className={styles.formatChip}>{formatDealBadge(format)}</span>
         <span className={styles.heart} aria-hidden="true">
           <HeartIcon size={18} />
         </span>
@@ -51,7 +52,7 @@ export default function ItemCard({ item }: ItemCardProps) {
         )}
         <div className={styles.divider} />
         <div className={styles.terms}>
-          <span className={styles.price}>{formatPrice(item.deal_type, item.price_per_day)}</span>
+          <span className={styles.price}>{formatPrice(format, null)}</span>
           <span className={styles.deposit}>{formatDeposit(item.deposit_amount)}</span>
         </div>
       </div>

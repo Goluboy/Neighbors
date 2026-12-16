@@ -63,24 +63,15 @@ beforeEach(() => {
       avatar_url: null,
       rating: 5,
       reviews_count: 1,
-      distance_m: null,
     },
     isAuthenticated: true,
     isLoading: false,
     login: vi.fn(),
+    register: vi.fn(),
     sendCode: vi.fn(),
     logout: vi.fn(),
   })
 })
-
-async function fillMoneyForm(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText('Название'), 'Шуруповёрт')
-  await user.type(screen.getByLabelText('Описание'), 'С двумя батареями')
-  await user.selectOptions(screen.getByLabelText('Категория'), 'cat-1')
-  await user.click(screen.getByRole('radio', { name: 'Деньги' }))
-  await user.type(screen.getByLabelText('Цена за день'), '500')
-  await user.type(screen.getByLabelText('Залог'), '2000')
-}
 
 describe('NewItemPage', () => {
   it('загружает категории в select', async () => {
@@ -100,23 +91,16 @@ describe('NewItemPage', () => {
     expect(mockedCreate).not.toHaveBeenCalled()
   })
 
-  it('для money требует цену за день', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    await user.type(screen.getByLabelText('Название'), 'Шуруповёрт')
-    await user.selectOptions(screen.getByLabelText('Категория'), 'cat-1')
-    await user.click(screen.getByRole('radio', { name: 'Деньги' }))
-    await user.click(screen.getByRole('button', { name: 'Опубликовать' }))
-
-    expect(screen.getByText('Укажите цену за день')).toBeInTheDocument()
-    expect(mockedCreate).not.toHaveBeenCalled()
-  })
-
-  it('успешный сабмит money вызывает itemsApi.create с телом по контракту', async () => {
+  it('успешный сабмит barter вызывает itemsApi.create с полем format', async () => {
     const user = userEvent.setup()
     mockedCreate.mockResolvedValue({ id: 'created-1' } as Item)
     renderPage()
-    await fillMoneyForm(user)
+
+    await user.type(screen.getByLabelText('Название'), 'Шуруповёрт')
+    await user.type(screen.getByLabelText('Описание'), 'С двумя батареями')
+    await user.selectOptions(screen.getByLabelText('Категория'), 'cat-1')
+    await user.click(screen.getByRole('radio', { name: 'Бартер' }))
+    await user.type(screen.getByLabelText('Залог'), '2000')
     await user.click(screen.getByRole('button', { name: 'Опубликовать' }))
 
     await waitFor(() => {
@@ -125,29 +109,25 @@ describe('NewItemPage', () => {
         description: 'С двумя батареями',
         category_id: 'cat-1',
         deposit_amount: 2000,
-        deal_type: 'money',
-        price_per_day: 500,
+        format: 'barter',
       })
     })
   })
 
-  it('для free цена за день не отправляется', async () => {
+  it('по умолчанию отправляет format free и нулевой залог', async () => {
     const user = userEvent.setup()
     mockedCreate.mockResolvedValue({ id: 'created-1' } as Item)
     renderPage()
+
     await user.type(screen.getByLabelText('Название'), 'Стремянка')
     await user.selectOptions(screen.getByLabelText('Категория'), 'cat-1')
-    await user.click(screen.getByRole('radio', { name: 'Бесплатно' }))
     await user.click(screen.getByRole('button', { name: 'Опубликовать' }))
 
     await waitFor(() => {
       expect(mockedCreate).toHaveBeenCalledWith(
-        expect.not.objectContaining({ price_per_day: expect.anything() }),
+        expect.objectContaining({ format: 'free', deposit_amount: 0 }),
       )
     })
-    expect(mockedCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ deal_type: 'free' }),
-    )
   })
 
   it('поле фото неактивно с подписью «Скоро»', () => {

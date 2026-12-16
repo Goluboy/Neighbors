@@ -5,7 +5,6 @@ import { CheckIcon, CloseIcon } from '../icons'
 import {
   DEFAULT_FILTERS,
   MAX_DEPOSIT,
-  MAX_PRICE,
   MAX_RADIUS_KM,
   type CatalogFilters,
 } from '../../pages/catalog/filters'
@@ -40,14 +39,6 @@ function radiusLabel(radiusKm: number | null): string {
     return 'Весь город'
   }
   return formatDistance(radiusKm * 1000)
-}
-
-function priceLabel(min: number, max: number): string {
-  if (min === 0 && max >= MAX_PRICE) {
-    return 'Любая цена'
-  }
-  const maxText = max >= MAX_PRICE ? `${MAX_PRICE}+` : String(max)
-  return `${min}–${maxText} ₽`
 }
 
 function depositLabel(min: number, max: number): string {
@@ -159,7 +150,7 @@ function DealTypeCheckbox({
   )
 }
 
-/** Правая панель фильтров (макет 4019:89): расстояние, формат, цена, залог; Применить/Сбросить. */
+/** Правая панель фильтров (макет 4019:89): расстояние, формат, залог; Применить/Сбросить. */
 export default function FiltersDrawer({ open, filters, onApply, onClose }: FiltersDrawerProps) {
   // Esc закрывает панель.
   useEffect(() => {
@@ -200,8 +191,6 @@ function FiltersDrawerBody({
   // Черновик живёт, пока drawer открыт: «Применить» подтверждает, закрытие — отменяет.
   const [radiusSlider, setRadiusSlider] = useState(() => sliderFromRadius(filters.radiusKm))
   const [dealTypes, setDealTypes] = useState<RentalFormat[]>(filters.dealTypes)
-  const [priceMin, setPriceMin] = useState(filters.priceMin ?? 0)
-  const [priceMax, setPriceMax] = useState(filters.priceMax ?? MAX_PRICE)
   const [depositMin, setDepositMin] = useState(filters.depositMin ?? 0)
   const [depositMax, setDepositMax] = useState(filters.depositMax ?? MAX_DEPOSIT)
 
@@ -226,8 +215,6 @@ function FiltersDrawerBody({
     onApply({
       radiusKm: radiusFromSlider(radiusSlider),
       dealTypes,
-      priceMin: priceMin > 0 ? priceMin : null,
-      priceMax: priceMax < MAX_PRICE ? priceMax : null,
       depositMin: depositMin > 0 ? depositMin : null,
       depositMax: depositMax < MAX_DEPOSIT ? depositMax : null,
     })
@@ -297,61 +284,6 @@ function FiltersDrawerBody({
                 />
               ))}
             </div>
-          </section>
-
-          <section className={styles.section}>
-            <div className={styles.sectionHead}>
-              <h3 className={styles.sectionTitle}>Цена за день</h3>
-              <span className={styles.sectionValue}>{priceLabel(priceMin, priceMax)}</span>
-            </div>
-            <DualSlider
-              min={0}
-              max={MAX_PRICE}
-              step={50}
-              valueMin={priceMin}
-              valueMax={priceMax}
-              onChangeMin={setPriceMin}
-              onChangeMax={setPriceMax}
-              aria-label-min="Минимальная цена за день"
-              aria-label-max="Максимальная цена за день"
-            />
-            <div className={styles.moneyInputs}>
-              <label className={styles.moneyField}>
-                <span className={styles.moneyFieldLabel}>Минимум</span>
-                <input
-                  type="number"
-                  className={styles.moneyFieldValue}
-                  min={0}
-                  max={priceMax}
-                  step={50}
-                  value={priceMin}
-                  onChange={(event) => {
-                    const value = Number(event.target.value)
-                    if (value >= 0 && value <= priceMax) {
-                      setPriceMin(value)
-                    }
-                  }}
-                />
-              </label>
-              <label className={styles.moneyField}>
-                <span className={styles.moneyFieldLabel}>Максимум</span>
-                <input
-                  type="number"
-                  className={styles.moneyFieldValue}
-                  min={priceMin}
-                  max={MAX_PRICE}
-                  step={50}
-                  value={priceMax}
-                  onChange={(event) => {
-                    const value = Number(event.target.value)
-                    if (value >= priceMin && value <= MAX_PRICE) {
-                      setPriceMax(value)
-                    }
-                  }}
-                />
-              </label>
-            </div>
-            <p className={styles.sectionHint}>Для вещей, которые сдают за деньги.</p>
           </section>
 
           <section className={styles.section}>

@@ -28,8 +28,35 @@ backend/                  # FastAPI (Python 3.13)
 ├── docker-compose.yml    # PostgreSQL+PostGIS, Redis, SeaweedFS, API
 └── Makefile              # run / migrate / upgrade / test / lint / typecheck / layers / up
 
+frontend/                 # React 19 + Vite (SPA)
 docs/                     # API.md, ARCHITECTURE.md
-# Примечание: фронтенд (SPA) разрабатывается отдельно — этот репозиторий содержит только бэкенд.
+```
+
+## Запуск всего проекта
+
+Поднимает PostgreSQL+PostGIS, Redis, SeaweedFS, API и фронтенд одной командой из корня репозитория:
+
+```bash
+docker compose up --build -d
+```
+
+- Фронтенд: http://localhost:5173
+- Swagger UI (API): http://localhost:8000/docs
+- Healthcheck API: http://localhost:8000/health
+
+> **Git Bash на Windows:** для путей внутри контейнера вида `/code` нужен `MSYS_NO_PATHCONV=1`,
+> иначе MSYS перепишет путь под Windows:
+> `MSYS_NO_PATHCONV=1 docker compose up --build -d` (и аналогично для `docker compose exec ...`).
+
+### Первичная инициализация чистой БД
+
+Выполняется один раз после первого запуска на пустом volume (в проекте пока нет базовой миграции
+Alembic и начальных категорий):
+
+```bash
+docker compose exec api python -c "from app.core.database import Base, get_engine; import app.persistence.models; Base.metadata.create_all(get_engine())"
+docker compose exec api python -m alembic stamp head
+docker compose exec db psql -U postgres -d neighbors -c "INSERT INTO categories (name, slug, description, is_active, sort_order) VALUES ('Ремонт и инструменты', 'repair', NULL, true, 1), ('Уборка', 'cleaning', NULL, true, 2), ('Досуг и спорт', 'leisure', NULL, true, 3), ('Детские вещи', 'kids', NULL, true, 4) ON CONFLICT (slug) DO NOTHING;"
 ```
 
 ## Быстрый старт

@@ -82,6 +82,16 @@ describe('ItemDetailPage — арендатор', () => {
     expect(screen.queryByText('Управление объявлением')).not.toBeInTheDocument()
   })
 
+  it('не падает, когда бэкенд не возвращает массив photos', async () => {
+    const itemWithoutPhotos = makeItemDetails({ ownerId: 'owner-1' })
+    delete itemWithoutPhotos.photos
+    mockedGet.mockResolvedValue(itemWithoutPhotos)
+    renderPage()
+
+    expect(await screen.findByRole('heading', { name: 'Шуруповёрт' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Запросить в аренду' })).toBeInTheDocument()
+  })
+
   it('валидирует даты: возврат не раньше начала', async () => {
     const user = userEvent.setup()
     mockedGet.mockResolvedValue(makeItemDetails({ ownerId: 'owner-1' }))

@@ -65,6 +65,7 @@ export default function ItemDetailPage() {
   }
 
   const viewMode = getItemViewMode(item, user?.id ?? null)
+  const photos = item.photos ?? []
 
   return (
     <main className={styles.page}>
@@ -81,9 +82,9 @@ export default function ItemDetailPage() {
 
       <div className={styles.overview}>
         <PhotoGallery
-          photos={item.photos}
+          photos={photos}
           title={item.title}
-          caption={item.photos.length > 0 ? `${item.photos.length} фото` : undefined}
+          caption={photos.length > 0 ? `${photos.length} фото` : undefined}
         />
 
         <div className={styles.details}>
@@ -101,11 +102,9 @@ export default function ItemDetailPage() {
 
           <div className={styles.terms}>
             <div className={styles.term}>
-              <p className={`h-caption ${styles.termLabel}`}>
-                {item.deal_type === 'money' ? 'Цена' : 'Формат'}
-              </p>
+              <p className={`h-caption ${styles.termLabel}`}>Формат</p>
               <p className={`h-title ${styles.termValueAccent}`}>
-                {formatPrice(item.deal_type, item.price_per_day)}
+                {formatPrice(item.format ?? 'free', null)}
               </p>
             </div>
             <div className={styles.term}>

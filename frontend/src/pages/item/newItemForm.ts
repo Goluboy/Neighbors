@@ -5,11 +5,10 @@ export interface NewItemFormValues {
   description: string
   categoryId: string
   dealType: RentalFormat
-  pricePerDay: string
   depositAmount: string
 }
 
-export type NewItemFormField = 'title' | 'categoryId' | 'dealType' | 'pricePerDay' | 'depositAmount'
+export type NewItemFormField = 'title' | 'categoryId' | 'dealType' | 'depositAmount'
 
 export type NewItemFormErrors = Partial<Record<NewItemFormField, string>>
 
@@ -22,10 +21,7 @@ function parseAmount(raw: string): number | null {
   return Number.isFinite(value) ? value : null
 }
 
-/**
- * Клиентская валидация формы создания объявления.
- * Цена за день обязательна только для deal_type = money; пустой залог допустим (0).
- */
+/** Клиентская валидация формы создания объявления; пустой залог допустим (0). */
 export function validateNewItemForm(values: NewItemFormValues): NewItemFormErrors {
   const errors: NewItemFormErrors = {}
 
@@ -34,15 +30,6 @@ export function validateNewItemForm(values: NewItemFormValues): NewItemFormError
   }
   if (values.categoryId === '') {
     errors.categoryId = 'Выберите категорию'
-  }
-
-  if (values.dealType === 'money') {
-    const price = parseAmount(values.pricePerDay)
-    if (price === null) {
-      errors.pricePerDay = 'Укажите цену за день'
-    } else if (price <= 0) {
-      errors.pricePerDay = 'Цена должна быть больше нуля'
-    }
   }
 
   if (values.depositAmount.trim() !== '') {
@@ -55,17 +42,13 @@ export function validateNewItemForm(values: NewItemFormValues): NewItemFormError
   return errors
 }
 
-/** Собирает тело POST /items по контракту; photo_ids не отправляется (загрузка фото — позже). */
+/** Собирает тело POST /items по схеме бэкенда (поле format). */
 export function buildItemCreate(values: NewItemFormValues): ItemCreate {
-  const body: ItemCreate = {
+  return {
     title: values.title.trim(),
     description: values.description.trim(),
     category_id: values.categoryId,
     deposit_amount: parseAmount(values.depositAmount) ?? 0,
-    deal_type: values.dealType,
+    format: values.dealType,
   }
-  if (values.dealType === 'money') {
-    body.price_per_day = parseAmount(values.pricePerDay) ?? 0
-  }
-  return body
 }

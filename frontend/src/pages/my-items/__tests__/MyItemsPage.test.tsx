@@ -23,16 +23,26 @@ const mockedRemove = itemsApi.remove as unknown as Mock
 function item(overrides: Partial<Item> = {}): Item {
   return {
     id: 'item-1',
-    owner_id: 'owner-1',
-    category_id: 'cat-1',
     title: 'Дрель',
     description: '',
+    category: {
+      id: 'cat-1',
+      name: 'Ремонт',
+      slug: 'repair',
+      description: null,
+      icon_url: null,
+    },
     deposit_amount: 500,
-    deal_type: 'money',
-    price_per_day: 150,
+    format: 'free',
     status: 'available',
     main_photo_url: null,
-    created_at: '2026-01-01T00:00:00Z',
+    owner: {
+      id: 'owner-1',
+      name: 'Владелец',
+      avatar_url: null,
+      rating: null,
+      reviews_count: 0,
+    },
     ...overrides,
   }
 }

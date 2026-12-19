@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { itemsApi } from '../../api/endpoints'
-import type { Item } from '../../api/types'
+import type { Item, UUID } from '../../api/types'
 import { BoxIcon, PlusIcon } from '../../components/icons'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -115,17 +115,17 @@ export default function MyItemsPage() {
   const invalidateItems = () => queryClient.invalidateQueries({ queryKey: ['items', 'me'] })
 
   const hideMutation = useMutation({
-    mutationFn: (id: string) => itemsApi.hide(id),
+    mutationFn: (id: UUID) => itemsApi.hide(id),
     onSuccess: invalidateItems,
     onError: () => setActionError('Не удалось скрыть объявление'),
   })
   const showMutation = useMutation({
-    mutationFn: (id: string) => itemsApi.show(id),
+    mutationFn: (id: UUID) => itemsApi.show(id),
     onSuccess: invalidateItems,
     onError: () => setActionError('Не удалось показать объявление'),
   })
   const removeMutation = useMutation({
-    mutationFn: (id: string) => itemsApi.remove(id),
+    mutationFn: (id: UUID) => itemsApi.remove(id),
     onSuccess: invalidateItems,
     onError: () => setActionError('Не удалось удалить объявление'),
   })

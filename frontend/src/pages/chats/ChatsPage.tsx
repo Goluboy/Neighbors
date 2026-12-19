@@ -37,13 +37,18 @@ export default function ChatsPage() {
       queryFn: () => itemsApi.get(booking.item_id),
     })),
   })
-  const counterpartyIds = bookings.map((booking) =>
-    booking.renter_id === user?.id ? booking.owner_id : booking.renter_id,
-  )
+  const counterpartyIds = bookings.map((booking, index) => {
+    if (user === null) {
+      return undefined
+    }
+    const item = itemQueries[index]?.data
+    return booking.renter_id === user.id ? item?.owner.id : booking.renter_id
+  })
   const userQueries = useQueries({
     queries: counterpartyIds.map((id) => ({
       queryKey: ['user-public', id],
-      queryFn: () => usersApi.getPublic(id),
+      queryFn: () => usersApi.getPublic(id!),
+      enabled: id !== undefined,
     })),
   })
 

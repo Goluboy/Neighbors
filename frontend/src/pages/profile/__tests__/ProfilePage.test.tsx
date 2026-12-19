@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import type { UserProfile } from '../../../api/types'
+import type { LocationUpdate, UserProfile } from '../../../api/types'
 import { usersApi } from '../../../api/endpoints'
 import ProfilePage from '../ProfilePage'
 
@@ -19,17 +19,20 @@ const mockedUpdateMe = usersApi.updateMe as unknown as Mock
 const mockedUpdateLocation = usersApi.updateLocation as unknown as Mock
 
 const PROFILE: UserProfile = {
-  id: 'user-1',
+  id: 1,
+  email: 'anna@example.com',
   phone: '+7 900 000-00-00',
   name: 'Анна',
-  avatar_url: null,
   bio: 'Люблю кататься',
+  latitude: 56.8389,
+  longitude: 60.6057,
+  address_text: 'г. Екатеринбург, ул. Ленина, 1',
+  role: 'user',
+  status: 'active',
+  wallet_total: 800,
+  wallet_held: 200,
   rating: 4.8,
   reviews_count: 12,
-  location: { lat: 56.8389, lon: 60.6057, address_text: 'г. Екатеринбург, ул. Ленина, 1' },
-  wallet: { total: 1000, held: 200, available: 800 },
-  status: 'active',
-  created_at: '2026-01-01T00:00:00Z',
 }
 
 function renderPage() {
@@ -51,8 +54,13 @@ beforeEach(() => {
   mockedUpdateMe.mockImplementation((patch: Partial<UserProfile>) =>
     Promise.resolve({ ...PROFILE, ...patch }),
   )
-  mockedUpdateLocation.mockImplementation((location: UserProfile['location']) =>
-    Promise.resolve({ ...PROFILE, location }),
+  mockedUpdateLocation.mockImplementation((location: LocationUpdate) =>
+    Promise.resolve({
+      ...PROFILE,
+      latitude: location.lat,
+      longitude: location.lon,
+      address_text: location.address_text ?? null,
+    }),
   )
 })
 
@@ -66,6 +74,7 @@ describe('ProfilePage', () => {
     expect(screen.getByText(/12 отзывов/)).toBeInTheDocument()
     expect(screen.getByText('Люблю кататься')).toBeInTheDocument()
     expect(screen.getByText(/ул\. Ленина, 1/)).toBeInTheDocument()
+    expect(screen.getByText('Доступно: 800 ₽ · в залоге: 200 ₽')).toBeInTheDocument()
   })
 
   it('кнопка «Редактировать» включает режим редактирования', async () => {

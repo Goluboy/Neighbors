@@ -5,16 +5,26 @@ import { ACTIVE_TAB, HIDDEN_TAB, isActiveItem, mineQueryFor } from '../tabs'
 function item(status: Item['status']): Item {
   return {
     id: 'item-1',
-    owner_id: 'owner-1',
-    category_id: 'cat-1',
     title: 'Дрель',
     description: '',
+    category: {
+      id: 'cat-1',
+      name: 'Ремонт',
+      slug: 'repair',
+      description: null,
+      icon_url: null,
+    },
     deposit_amount: 0,
-    deal_type: 'free',
-    price_per_day: null,
+    format: 'free',
     status,
     main_photo_url: null,
-    created_at: '2026-01-01T00:00:00Z',
+    owner: {
+      id: 'owner-1',
+      name: 'Владелец',
+      avatar_url: null,
+      rating: null,
+      reviews_count: 0,
+    },
   }
 }
 

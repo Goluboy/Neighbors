@@ -34,7 +34,7 @@ export default function ProfilePage() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const profileUpdate = buildUserUpdate(profileValues)
-      const locationUpdate = buildLocationUpdate(locationValues, profile?.location ?? null)
+      const locationUpdate = buildLocationUpdate(locationValues, profile ?? null)
       // Локация отдельным контрактом: PUT /users/me/location.
       await usersApi.updateLocation(locationUpdate)
       return usersApi.updateMe(profileUpdate)
@@ -80,8 +80,8 @@ export default function ProfilePage() {
     if (current === undefined) {
       return
     }
-    setProfileValues({ name: current.name, bio: current.bio ?? '' })
-    setLocationValues({ addressText: current.location?.address_text ?? '' })
+    setProfileValues({ name: current.name ?? '', bio: current.bio ?? '' })
+    setLocationValues({ addressText: current.address_text ?? '' })
     setProfileErrors({})
     setLocationErrors({})
     setApiErrorMessage(null)
@@ -201,12 +201,13 @@ export default function ProfilePage() {
   }
 
   const reviewsWord = pluralizeReviews(profile.reviews_count)
-  const ratingText = profile.rating > 0 ? profile.rating.toFixed(1).replace('.', ',') : '—'
+  const rating = profile.rating ?? 0
+  const ratingText = rating > 0 ? rating.toFixed(1).replace('.', ',') : '—'
 
   return (
     <main className={styles.page}>
       <div className={styles.head}>
-        {profile.avatar_url !== null ? (
+        {profile.avatar_url != null ? (
           <img src={profile.avatar_url} alt="" className={styles.avatarLarge} />
         ) : (
           <div className={styles.avatarLarge} aria-hidden="true">
@@ -243,8 +244,8 @@ export default function ProfilePage() {
 
       <section className={styles.sectionCard}>
         <p className={`h-label ${styles.sectionLabel}`}>Локация</p>
-        {profile.location?.address_text ? (
-          <p className={`h-body ${styles.sectionText}`}>{profile.location.address_text}</p>
+        {profile.address_text ? (
+          <p className={`h-body ${styles.sectionText}`}>{profile.address_text}</p>
         ) : (
           <p className={`h-body-small ${styles.hint}`}>
             Адрес пока не указан — добавьте его, чтобы соседи видели, где забирать вещи.
@@ -255,7 +256,7 @@ export default function ProfilePage() {
       <section className={styles.sectionCard}>
         <p className={`h-label ${styles.sectionLabel}`}>Кошелёк</p>
         <p className={`h-body ${styles.sectionText}`}>
-          Доступно: {profile.wallet.available} ₽ · в залоге: {profile.wallet.held} ₽
+          Доступно: {profile.wallet_total} ₽ · в залоге: {profile.wallet_held} ₽
         </p>
       </section>
     </main>

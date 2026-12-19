@@ -42,7 +42,7 @@ export default function CatalogPage() {
         buildCatalogQuery(filters, q || undefined, categoryId, PAGE_SIZE, pageParam),
       ),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? lastPage.meta.next_cursor ?? undefined,
   })
 
   const items = useMemo(

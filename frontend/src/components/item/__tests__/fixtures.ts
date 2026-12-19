@@ -4,31 +4,25 @@ import type { ItemDetails, RentalFormat } from '../../../api/types'
 export function makeItemDetails(overrides: {
   ownerId?: string
   currentCategoryId?: string
-  dealType?: RentalFormat
-  pricePerDay?: number | null
+  format?: RentalFormat
   status?: ItemDetails['status']
   photos?: number
 } = {}): ItemDetails {
   const {
     ownerId = 'owner-1',
     currentCategoryId = 'cat-1',
-    dealType = 'free',
-    pricePerDay = null,
+    format = 'free',
     status = 'available',
     photos = 3,
   } = overrides
   return {
     id: 'item-1',
-    owner_id: ownerId,
-    category_id: currentCategoryId,
     title: 'Шуруповёрт',
     description: 'Подходит для мелкого ремонта. В комплекте две батареи.',
     deposit_amount: 2000,
-    deal_type: dealType,
-    price_per_day: pricePerDay,
+    format,
     status,
     main_photo_url: null,
-    created_at: '2026-01-01T00:00:00Z',
     owner: {
       id: ownerId,
       name: 'Иван Иванов',

@@ -1,9 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { bookingsApi } from '../../api/endpoints'
+import { bookingsApi, itemsApi, usersApi } from '../../api/endpoints'
 import { ApiError } from '../../api/errors'
-import type { BookingAction, BookingIssueType, BookingRole } from '../../api/types'
+import type {
+  BookingAction,
+  BookingDetails,
+  BookingIssueType,
+  BookingRole,
+  UUID,
+} from '../../api/types'
 import BookingSidePanel from '../../components/chat/BookingSidePanel'
 import MessageInput from '../../components/chat/MessageInput'
 import MessageList from '../../components/chat/MessageList'
@@ -14,7 +20,8 @@ import { useAuth } from '../../auth/AuthContext'
 import styles from './ChatPage.module.css'
 
 /** Роль текущего пользователя в брони; null — не участник сделки. */
-function getRole(userId: string, renterId: string, ownerId: string): BookingRole | null {
+function getRole(userId: UUID, renterId: UUID, ownerId: UUID | undefined): BookingRole | null {
+  if (ownerId === undefined) return null
   if (userId === renterId) return 'renter'
   if (userId === ownerId) return 'owner'
   return null
@@ -22,7 +29,8 @@ function getRole(userId: string, renterId: string, ownerId: string): BookingRole
 
 /**
  * Чат по бронированию (макеты 2026-35/42/49): лента сообщений с REST-поллингом
- * и боковая панель сделки с действиями по матрице роль × статус.
+ * и боковая панель сделки. Бэкенд отдаёт короткую BookingOut, поэтому вещь и
+ * участников фронтенд догружает отдельными запросами.
  */
 export default function ChatPage() {
   const { bookingId = '' } = useParams()
@@ -33,6 +41,26 @@ export default function ChatPage() {
     queryKey: ['booking', bookingId],
     queryFn: () => bookingsApi.get(bookingId),
     retry: (_failureCount, error) => !(error instanceof ApiError) || error.status !== 404,
+  })
+  const booking = bookingQuery.data
+
+  const itemQuery = useQuery({
+    queryKey: ['item', booking?.item_id],
+    queryFn: () => itemsApi.get(booking!.item_id),
+    enabled: booking !== undefined,
+  })
+  const item = itemQuery.data
+
+  const renterQuery = useQuery({
+    queryKey: ['user-public', booking?.renter_id],
+    queryFn: () => usersApi.getPublic(booking!.renter_id),
+    enabled: booking !== undefined,
+  })
+  const ownerId = item?.owner.id
+  const ownerQuery = useQuery({
+    queryKey: ['user-public', ownerId],
+    queryFn: () => usersApi.getPublic(ownerId!),
+    enabled: ownerId !== undefined,
   })
 
   const {
@@ -65,7 +93,15 @@ export default function ChatPage() {
     lastCountRef.current = messages.length
   }, [messages.length])
 
-  if (bookingQuery.isLoading) {
+  const isLoading =
+    bookingQuery.isLoading ||
+    (booking !== undefined && itemQuery.isLoading) ||
+    (booking !== undefined && renterQuery.isLoading) ||
+    (ownerId !== undefined && ownerQuery.isLoading)
+  const isError =
+    bookingQuery.isError || itemQuery.isError || renterQuery.isError || ownerQuery.isError
+
+  if (isLoading) {
     return (
       <main className={styles.page} role="status">
         <p className={styles.loading}>Загрузка…</p>
@@ -73,7 +109,13 @@ export default function ChatPage() {
     )
   }
 
-  if (bookingQuery.isError) {
+  if (
+    isError ||
+    booking === undefined ||
+    item === undefined ||
+    renterQuery.data === undefined ||
+    ownerQuery.data === undefined
+  ) {
     const notFound = bookingQuery.error instanceof ApiError && bookingQuery.error.status === 404
     return (
       <main className={styles.page}>
@@ -103,12 +145,7 @@ export default function ChatPage() {
     )
   }
 
-  const booking = bookingQuery.data
-  if (booking === undefined) {
-    return null
-  }
-
-  const role = user !== null ? getRole(user.id, booking.renter_id, booking.owner_id) : null
+  const role = user !== null ? getRole(user.id, booking.renter_id, item.owner.id) : null
   if (role === null) {
     return (
       <main className={styles.page}>
@@ -119,6 +156,13 @@ export default function ChatPage() {
         </EmptyState>
       </main>
     )
+  }
+
+  const bookingDetails: BookingDetails = {
+    ...booking,
+    item,
+    renter: renterQuery.data,
+    owner: ownerQuery.data,
   }
 
   return (
@@ -157,7 +201,7 @@ export default function ChatPage() {
         </section>
 
         <BookingSidePanel
-          booking={booking}
+          booking={bookingDetails}
           role={role}
           onAction={(action) => actionMutation.mutateAsync(action)}
           onReportIssue={(issue) => reportIssueMutation.mutateAsync(issue)}

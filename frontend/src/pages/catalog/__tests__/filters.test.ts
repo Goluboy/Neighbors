@@ -10,24 +10,26 @@ import {
 
 function makeItem(overrides: Partial<CatalogItem>): CatalogItem {
   return {
-    id: '00000000-0000-0000-0000-000000000001',
-    owner_id: '00000000-0000-0000-0000-000000000002',
-    category_id: '00000000-0000-0000-0000-000000000003',
+    id: 1,
     title: 'Дрель',
     description: '',
+    category: {
+      id: 1,
+      name: 'Ремонт',
+      slug: 'repair',
+      description: null,
+      icon_url: null,
+    },
     deposit_amount: 0,
-    deal_type: 'free',
-    price_per_day: null,
+    format: 'free',
     status: 'available',
     main_photo_url: null,
-    created_at: '2026-01-01T00:00:00Z',
     owner: {
-      id: '00000000-0000-0000-0000-000000000002',
+      id: 2,
       name: 'Сосед',
       avatar_url: null,
       rating: 5,
       reviews_count: 3,
-      distance_m: null,
     },
     distance_m: null,
     ...overrides,
@@ -50,17 +52,17 @@ describe('buildCatalogQuery', () => {
     expect(query.radius_km).toBeUndefined()
   })
 
-  it('один выбранный формат уходит в deal_type', () => {
+  it('один выбранный формат уходит в format', () => {
     const filters: CatalogFilters = { ...DEFAULT_FILTERS, dealTypes: ['barter'] }
-    expect(buildCatalogQuery(filters, undefined, undefined, 8).deal_type).toBe('barter')
+    expect(buildCatalogQuery(filters, undefined, undefined, 8).format).toBe('barter')
   })
 
   it('несколько форматов в query не уходят (фильтруются на клиенте)', () => {
-    const filters: CatalogFilters = { ...DEFAULT_FILTERS, dealTypes: ['free', 'money'] }
-    expect(buildCatalogQuery(filters, undefined, undefined, 8).deal_type).toBeUndefined()
+    const filters: CatalogFilters = { ...DEFAULT_FILTERS, dealTypes: ['free', 'barter'] }
+    expect(buildCatalogQuery(filters, undefined, undefined, 8).format).toBeUndefined()
   })
 
-  it('depositMax ниже максимума уходит в deposit_max', () => {
+  it('depositMax уходит в deposit_max', () => {
     const filters: CatalogFilters = { ...DEFAULT_FILTERS, depositMax: 2000 }
     expect(buildCatalogQuery(filters, undefined, undefined, 8).deposit_max).toBe(2000)
   })
@@ -76,29 +78,20 @@ describe('buildCatalogQuery', () => {
 })
 
 describe('applyClientFilters', () => {
-  it('мультивыбор форматов оставляет только совпадающие', () => {
+  it('мультивыбор форматов оставляет только совпадающие (отсутствие format считается free)', () => {
     const items = [
-      makeItem({ id: 'a', deal_type: 'free' }),
-      makeItem({ id: 'b', deal_type: 'money' }),
-      makeItem({ id: 'c', deal_type: 'barter' }),
+      makeItem({ id: 'a', format: 'free' }),
+      makeItem({ id: 'b', format: 'money' }),
+      makeItem({ id: 'c', format: 'barter' }),
+      makeItem({ id: 'd', format: undefined }),
     ]
     const result = applyClientFilters(items, { ...DEFAULT_FILTERS, dealTypes: ['free', 'barter'] })
-    expect(result.map((item) => item.id)).toEqual(['a', 'c'])
+    expect(result.map((item) => item.id)).toEqual(['a', 'c', 'd'])
   })
 
   it('пустой список форматов не фильтрует', () => {
-    const items = [makeItem({ id: 'a', deal_type: 'money' })]
+    const items = [makeItem({ id: 'a', format: 'barter' })]
     expect(applyClientFilters(items, DEFAULT_FILTERS)).toHaveLength(1)
-  })
-
-  it('ценовой диапазон фильтрует только money-вещи', () => {
-    const items = [
-      makeItem({ id: 'free', deal_type: 'free', price_per_day: null }),
-      makeItem({ id: 'cheap', deal_type: 'money', price_per_day: 100 }),
-      makeItem({ id: 'costly', deal_type: 'money', price_per_day: 900 }),
-    ]
-    const result = applyClientFilters(items, { ...DEFAULT_FILTERS, priceMin: 200, priceMax: 500 })
-    expect(result.map((item) => item.id)).toEqual(['free'])
   })
 
   it('диапазон залога фильтрует по deposit_amount', () => {

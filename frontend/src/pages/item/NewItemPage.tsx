@@ -14,7 +14,6 @@ import styles from './NewItemPage.module.css'
 const DEAL_OPTIONS: Array<{ value: RentalFormat; label: string }> = [
   { value: 'free', label: 'Бесплатно' },
   { value: 'barter', label: 'Бартер' },
-  { value: 'money', label: 'Деньги' },
 ]
 
 const INITIAL_VALUES: NewItemFormValues = {
@@ -22,7 +21,6 @@ const INITIAL_VALUES: NewItemFormValues = {
   description: '',
   categoryId: '',
   dealType: 'free',
-  pricePerDay: '',
   depositAmount: '',
 }
 
@@ -161,7 +159,7 @@ export default function NewItemPage() {
                 >
                   <input
                     type="radio"
-                    name="deal_type"
+                    name="format"
                     value={option.value}
                     checked={selected}
                     onChange={handleDealChange}
@@ -173,31 +171,6 @@ export default function NewItemPage() {
             })}
           </div>
         </fieldset>
-
-        {values.dealType === 'money' && (
-          <div className={styles.moneyFields}>
-            <section className={styles.section}>
-              <label className={`h-label ${styles.sectionLabel}`} htmlFor="new-item-price">
-                Цена за день
-              </label>
-              <input
-                id="new-item-price"
-                className={styles.amountInput}
-                type="number"
-                min="1"
-                inputMode="numeric"
-                value={values.pricePerDay}
-                onChange={(event) => setField('pricePerDay', event.target.value)}
-                placeholder="500"
-              />
-              {errors.pricePerDay !== undefined && (
-                <p className={`h-caption ${styles.errorText}`} role="alert">
-                  {errors.pricePerDay}
-                </p>
-              )}
-            </section>
-          </div>
-        )}
 
         <section className={styles.section}>
           <label className={`h-label ${styles.sectionLabel}`} htmlFor="new-item-deposit">

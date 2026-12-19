@@ -6,7 +6,6 @@ import { request } from './client'
 import type {
   BookingAction,
   BookingCreate,
-  BookingDetails,
   BookingIssueCreate,
   BookingListQuery,
   BookingListResponse,
@@ -19,7 +18,6 @@ import type {
   ItemDetails,
   ItemListResponse,
   ItemUpdate,
-  Location,
   LocationUpdate,
   Message,
   MessageListResponse,
@@ -28,6 +26,7 @@ import type {
   TokenResponse,
   TransactionListResponse,
   UnreadCountResponse,
+  UUID,
   Wallet,
   UserProfile,
   UserPublic,
@@ -37,18 +36,25 @@ import type {
 const API_V1 = '/api/v1'
 
 export const authApi = {
-  /** POST /auth/phone/send-code — отправить SMS-код (202, тело нас не интересует). */
-  async sendCode(phone: string): Promise<void> {
-    await request(`${API_V1}/auth/phone/send-code`, {
+  /** POST /auth/email/send-code — отправить код подтверждения на email. */
+  async sendCode(email: string): Promise<void> {
+    await request(`${API_V1}/auth/email/send-code`, {
       method: 'POST',
-      body: { phone },
+      body: { email, purpose: 'registration' },
     })
   },
-  /** POST /auth/phone/verify — проверить код, получить токены. */
-  verify(phone: string, code: string): Promise<TokenResponse> {
-    return request(`${API_V1}/auth/phone/verify`, {
+  /** POST /auth/register — проверить код, создать аккаунт и получить токены. */
+  register(email: string, code: string, password: string, name?: string): Promise<TokenResponse> {
+    return request(`${API_V1}/auth/register`, {
       method: 'POST',
-      body: { phone, code },
+      body: { email, code, password, name: name || null },
+    })
+  },
+  /** POST /auth/login — вход по email и паролю. */
+  login(email: string, password: string): Promise<TokenResponse> {
+    return request(`${API_V1}/auth/login`, {
+      method: 'POST',
+      body: { email, password },
     })
   },
 }
@@ -60,14 +66,14 @@ export const usersApi = {
   updateMe(patch: UserUpdate): Promise<UserProfile> {
     return request(`${API_V1}/users/me`, { method: 'PATCH', body: patch })
   },
-  /** PUT /users/me/location — по контракту возвращает Location. */
-  updateLocation(location: LocationUpdate): Promise<Location> {
+  /** PUT /users/me/location — бэкенд возвращает обновлённый профиль целиком. */
+  updateLocation(location: LocationUpdate): Promise<UserProfile> {
     return request(`${API_V1}/users/me/location`, {
       method: 'PUT',
       body: location,
     })
   },
-  getPublic(id: string): Promise<UserPublic> {
+  getPublic(id: UUID): Promise<UserPublic> {
     return request(`${API_V1}/users/${id}/public`)
   },
 }
@@ -85,22 +91,22 @@ export const itemsApi = {
   create(data: ItemCreate): Promise<Item> {
     return request(`${API_V1}/items`, { method: 'POST', body: data })
   },
-  get(id: string): Promise<ItemDetails> {
+  get(id: UUID): Promise<ItemDetails> {
     return request(`${API_V1}/items/${id}`)
   },
   mine(query: MyItemsQuery = {}): Promise<ItemListResponse> {
     return request(`${API_V1}/items/me`, { params: { ...query } })
   },
-  update(id: string, patch: ItemUpdate): Promise<Item> {
+  update(id: UUID, patch: ItemUpdate): Promise<Item> {
     return request(`${API_V1}/items/${id}`, { method: 'PATCH', body: patch })
   },
-  hide(id: string): Promise<void> {
+  hide(id: UUID): Promise<void> {
     return request(`${API_V1}/items/${id}/hide`, { method: 'POST' })
   },
-  show(id: string): Promise<void> {
+  show(id: UUID): Promise<void> {
     return request(`${API_V1}/items/${id}/show`, { method: 'POST' })
   },
-  remove(id: string): Promise<void> {
+  remove(id: UUID): Promise<void> {
     return request(`${API_V1}/items/${id}`, { method: 'DELETE' })
   },
 }
@@ -118,35 +124,35 @@ export const bookingsApi = {
   mine(query: BookingListQuery = {}): Promise<BookingListResponse> {
     return request(`${API_V1}/bookings/me`, { params: { ...query } })
   },
-  get(id: string): Promise<BookingDetails> {
+  get(id: UUID): Promise<Booking> {
     return request(`${API_V1}/bookings/${id}`)
   },
-  action(id: string, action: BookingAction): Promise<Booking> {
+  action(id: UUID, action: BookingAction): Promise<Booking> {
     return request(`${API_V1}/bookings/${id}/${action}`, { method: 'POST' })
   },
-  reportIssue(id: string, issue: BookingIssueCreate): Promise<Booking> {
+  reportIssue(id: UUID, issue: BookingIssueCreate): Promise<Booking> {
     return request(`${API_V1}/bookings/${id}/report-issue`, {
       method: 'POST',
-      body: issue,
+      params: { reason: issue.reason },
     })
   },
 }
 
 export const chatApi = {
-  /** GET /bookings/{id}/messages — история по возрастанию id, постранично (cursor/limit по контракту). */
+  /** GET /bookings/{id}/messages — бэкенд возвращает массив сообщений (контракт допускает и { items }). */
   listMessages(
-    bookingId: string,
+    bookingId: UUID,
     params: { cursor?: string; limit?: number } = {},
-  ): Promise<MessageListResponse> {
+  ): Promise<Message[] | MessageListResponse> {
     return request(`${API_V1}/bookings/${bookingId}/messages`, { params })
   },
-  sendMessage(bookingId: string, content: string): Promise<Message> {
+  sendMessage(bookingId: UUID, content: string): Promise<Message> {
     return request(`${API_V1}/bookings/${bookingId}/messages`, {
       method: 'POST',
       body: { content },
     })
   },
-  markRead(bookingId: string, untilMessageId: string): Promise<void> {
+  markRead(bookingId: UUID, untilMessageId: UUID): Promise<void> {
     return request(`${API_V1}/bookings/${bookingId}/messages/read`, {
       method: 'POST',
       params: { until_message_id: untilMessageId },

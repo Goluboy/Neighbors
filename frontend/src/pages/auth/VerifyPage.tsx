@@ -2,7 +2,6 @@ import { useCallback, useRef, useState, type ChangeEvent, type KeyboardEvent, ty
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/AuthContext'
-import { parseRuPhone } from '../../utils/phone'
 import AuthShell from './AuthShell'
 import styles from './VerifyPage.module.css'
 
@@ -10,15 +9,20 @@ const CODE_LENGTH = 4
 const NETWORK_ERROR = 'Не удалось подтвердить код. Попробуйте снова.'
 const EMPTY_CODE = ['', '', '', '']
 
-/** Экран Verification (Figma 2026:8): 4 ячейки кода, авто-сабмит. */
+/** Экран Verification (Figma 2026:8): 4 ячейки кода регистрации, авто-сабмит. */
 export default function VerifyPage() {
-  const { login, sendCode } = useAuth()
+  const { register, sendCode } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
-  const statePhone = (location.state as { phone?: unknown } | null)?.phone
-  const phone =
-    typeof statePhone === 'string' && parseRuPhone(statePhone) !== null ? parseRuPhone(statePhone)! : null
+  const state = location.state as {
+    email?: unknown
+    password?: unknown
+    name?: unknown
+  } | null
+  const email = typeof state?.email === 'string' ? state.email : null
+  const password = typeof state?.password === 'string' ? state.password : null
+  const name = typeof state?.name === 'string' ? state.name : undefined
 
   const [digits, setDigits] = useState<string[]>(EMPTY_CODE)
   const [error, setError] = useState<string | null>(null)
@@ -28,14 +32,14 @@ export default function VerifyPage() {
 
   const submit = useCallback(
     async (code: string) => {
-      if (submittingRef.current || phone === null) {
+      if (submittingRef.current || email === null || password === null) {
         return
       }
       submittingRef.current = true
       setIsSubmitting(true)
       setError(null)
       try {
-        await login(phone, code)
+        await register(email, code, password, name)
         navigate('/catalog', { replace: true })
       } catch (submitError) {
         setDigits(EMPTY_CODE)
@@ -46,7 +50,7 @@ export default function VerifyPage() {
         setIsSubmitting(false)
       }
     },
-    [login, navigate, phone],
+    [register, navigate, email, password, name],
   )
 
   /** Записывает цифры начиная с ячейки index; при полном коде — авто-сабмит. */
@@ -94,7 +98,7 @@ export default function VerifyPage() {
     }
   }
 
-  if (phone === null) {
+  if (email === null || password === null) {
     return <Navigate to="/login" replace />
   }
 
@@ -106,7 +110,7 @@ export default function VerifyPage() {
           <p className={styles.subtitle}>
             Введите код, отправленный на
             <br />
-            {phone}.
+            <span>{email}</span>.
           </p>
         </div>
 
@@ -143,7 +147,7 @@ export default function VerifyPage() {
           onClick={() => void submit(digits.join(''))}
           disabled={isSubmitting}
         >
-          {isSubmitting ? 'Проверяем…' : 'Войти'}
+          {isSubmitting ? 'Проверяем…' : 'Зарегистрироваться'}
         </button>
 
         <p className={styles.resend}>
@@ -152,7 +156,7 @@ export default function VerifyPage() {
             type="button"
             className={styles.resendButton}
             onClick={() => {
-              sendCode(phone).catch((resendError: unknown) => {
+              sendCode(email).catch((resendError: unknown) => {
                 setError(resendError instanceof ApiError ? resendError.message : NETWORK_ERROR)
               })
             }}
@@ -161,7 +165,7 @@ export default function VerifyPage() {
           </button>
         </p>
 
-        <p className={styles.caption}>Код действует 10 минут.</p>
+        <p className={styles.caption}>Код действует 5 минут.</p>
       </section>
     </AuthShell>
   )

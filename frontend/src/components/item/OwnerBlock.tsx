@@ -21,9 +21,11 @@ export default function OwnerBlock({ owner, isOwner }: OwnerBlockProps) {
         </span>
       )}
       <div className={styles.info}>
-        <p className={`h-body-small ${styles.name}`}>{isOwner ? 'Ваше объявление' : owner.name}</p>
+        <p className={`h-body-small ${styles.name}`}>
+          {isOwner ? 'Ваше объявление' : (owner.name ?? 'Сосед')}
+        </p>
         <p className={`h-caption ${styles.meta}`}>
-          Рейтинг {owner.rating} · {owner.reviews_count} {pluralizeReviews(owner.reviews_count)}
+          Рейтинг {owner.rating ?? 0} · {owner.reviews_count} {pluralizeReviews(owner.reviews_count)}
         </p>
       </div>
     </div>

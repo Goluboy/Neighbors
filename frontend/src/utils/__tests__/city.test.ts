@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { cityFromAddress, cityFromProfile, DEFAULT_CITY } from '../city'
 import type { UserProfile } from '../../api/types'
 
-function profileWith(location: UserProfile['location']): Pick<UserProfile, 'location'> {
-  return { location }
+function profileWith(addressText: string | null): Pick<UserProfile, 'address_text'> {
+  return { address_text: addressText }
 }
 
 describe('город для Location selector и CatalogPage', () => {
-  it('без профиля или без локации — заглушка', () => {
+  it('без профиля или без адреса — заглушка', () => {
     expect(cityFromProfile(null)).toBe(DEFAULT_CITY)
     expect(cityFromProfile(profileWith(null))).toBe(DEFAULT_CITY)
+    expect(cityFromProfile(profileWith('г. Верхняя Пышма, ул. Ленина, 1'))).toBe('Верхняя Пышма')
   })
 
   it('берёт первую часть адреса до запятой, отрезая префикс «г.»', () => {

@@ -21,19 +21,17 @@ const mockedCatalogList = catalogApi.list as unknown as Mock
 const mockedCategoriesList = categoriesApi.list as unknown as Mock
 const mockedUsersMe = usersApi.me as unknown as Mock
 
-const PROFILE: Pick<UserProfile, 'location'> = {
-  location: { lat: 56.8389, lon: 60.6057, address_text: 'г. Екатеринбург, ул. Ленина, 1' },
+const PROFILE: Pick<UserProfile, 'address_text'> = {
+  address_text: 'г. Екатеринбург, ул. Ленина, 1',
 }
 
 const CATEGORIES: Category[] = [
   {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: 1,
     name: 'Ремонт',
     slug: 'repair',
     description: null,
     icon_url: null,
-    is_active: true,
-    sort_order: 1,
   },
 ]
 
@@ -44,31 +42,31 @@ function catalogPage(
 ): CatalogResponse {
   const items = Array.from({ length: count }, (_, index) => ({
     id: `item-${index + indexOffset}`,
-    owner_id: 'owner-1',
-    category_id: 'cat-1',
     title: `Дрель ${index + indexOffset}`,
     description: '',
+    category: {
+      id: 1,
+      name: 'Ремонт',
+      slug: 'repair',
+      description: null,
+      icon_url: null,
+    },
     deposit_amount: 500,
-    deal_type: 'money' as const,
-    price_per_day: 150,
+    format: 'free' as const,
     status: 'available' as const,
     main_photo_url: null,
-    created_at: '2026-01-01T00:00:00Z',
     owner: {
       id: 'owner-1',
       name: 'Сосед',
       avatar_url: null,
       rating: 5,
       reviews_count: 2,
-      distance_m: null,
     },
     distance_m: 250,
-    is_local: true,
   }))
   return {
     items,
-    next_cursor: null,
-    meta: { mode: 'local', total_in_radius: count },
+    meta: { mode: 'local', next_cursor: null },
     ...overrides,
   }
 }
@@ -130,10 +128,10 @@ describe('CatalogPage', () => {
     )
   })
 
-  it('догружает следующую страницу по «Показать ещё»', async () => {
+  it('догружает следующую страницу по «Показать ещё» из meta.next_cursor', async () => {
     const user = userEvent.setup()
     mockedCatalogList
-      .mockResolvedValueOnce(catalogPage(2, { next_cursor: 'cursor-1' }))
+      .mockResolvedValueOnce(catalogPage(2, { meta: { mode: 'local', next_cursor: 'cursor-1' } }))
       .mockResolvedValue(catalogPage(2, {}, 2))
 
     renderPage()
@@ -173,7 +171,7 @@ describe('CatalogPage', () => {
 
     await waitFor(() => {
       expect(mockedCatalogList).toHaveBeenLastCalledWith(
-        expect.objectContaining({ category_id: '11111111-1111-1111-1111-111111111111' }),
+        expect.objectContaining({ category_id: 1 }),
       )
     })
   })
